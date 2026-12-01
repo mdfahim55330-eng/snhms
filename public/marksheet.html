@@ -44,12 +44,81 @@
                 min-height: 280mm !important;
                 max-width: none !important;
                 margin: 8.5mm auto !important;
-                padding: 14mm !important;
+                padding: 5.6mm !important;
                 overflow: hidden !important;
+                border: 2pt double #1e3a8a !important;
                 box-shadow: none !important;
                 break-inside: avoid-page !important;
                 page-break-inside: avoid !important;
                 transform-origin: top center !important;
+            }
+
+            #sheet > header img {
+                width: 21.2mm !important;
+                height: 21.2mm !important;
+            }
+            #sheet > header #school-name {
+                margin-top: 1mm !important;
+                font-size: 20pt !important;
+                line-height: 1.2 !important;
+                color: #1e3a8a !important;
+            }
+            #sheet > header #school-address {
+                font-size: 11pt !important;
+                line-height: 1.25 !important;
+                color: #4b5563 !important;
+            }
+            #sheet > header #school-eiin {
+                font-size: 10pt !important;
+                line-height: 1.25 !important;
+                font-weight: 700 !important;
+                color: #111827 !important;
+            }
+            #sheet > .my-4 {
+                margin-top: 8mm !important;
+                margin-bottom: 5mm !important;
+                padding-top: 2mm !important;
+            }
+            #sheet > .my-4 h2 {
+                font-size: 15pt !important;
+                line-height: 1.2 !important;
+            }
+            #sheet > .my-4 p {
+                font-size: 11.5pt !important;
+            }
+            #sheet > #info {
+                font-size: 11pt !important;
+                column-gap: 8mm !important;
+                row-gap: 2mm !important;
+            }
+            #sheet > #info dt {
+                width: 22mm !important;
+            }
+            #sheet > .mt-5 {
+                margin-top: 5mm !important;
+            }
+            #sheet > #summary {
+                margin-top: 4mm !important;
+                gap: 2.5mm !important;
+            }
+            #sheet > footer {
+                margin-top: auto !important;
+                align-items: flex-end !important;
+            }
+            #sheet > footer #qr {
+                width: 33.9mm !important;
+                height: 33.9mm !important;
+            }
+            #sheet > footer .w-48 {
+                width: 60mm !important;
+            }
+            #sheet > footer .w-48 img {
+                height: 21.2mm !important;
+                max-width: 46mm !important;
+            }
+            #sheet > p.mt-6 {
+                margin-top: 8mm !important;
+                font-size: 8pt !important;
             }
 
             #sheet > header,
@@ -210,7 +279,7 @@
             document.title = "Marksheet - " + s.name;
             App.$("#school-name").textContent = school.name;
             App.$("#school-address").textContent = school.address || "";
-            App.$("#school-eiin").textContent = s.eiin ? "EIIN: " + s.eiin : "";
+            App.$("#school-eiin").textContent = (s.eiin || school.eiin || (App.SCHOOL && App.SCHOOL.eiin)) ? "EIIN: " + (s.eiin || school.eiin || App.SCHOOL.eiin) : "";
             App.$("#exam-title").textContent = s.exam_name + " - " + s.exam_year;
             App.$("#info").innerHTML = info("Student Name", s.name) + info("Roll", s.roll) + info("Registration", s.registration) +
                 info("Class", s.class_name) + info("Group", s.group_name) + info("Year", s.exam_year);
