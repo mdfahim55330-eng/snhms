@@ -3,6 +3,7 @@
 const path = require("path");
 const fs = require("fs");
 const PDFDocument = require("pdfkit");
+const config = require("../config");
 
 const ROOT = path.join(__dirname, "..", "..");
 const FONT_REGULAR = path.join(ROOT, "assets", "fonts", "HindSiliguri-Regular.ttf");
@@ -78,7 +79,7 @@ function drawMarksheet(doc, data, extra = {}) {
     y += 15;
     // Prefer the EIIN saved with this student's result; fall back to the
     // school's configured EIIN so the PDF header always shows the available value.
-    const eiin = student.eiin || school.eiin;
+    const eiin = student.eiin || school.eiin || config.school.eiin;
     if (eiin) {
         doc.font("bold").fontSize(10).fillColor(COLORS.ink)
             .text("EIIN: " + clean(eiin), M, y, { width: innerW, align: "center", lineBreak: false });
