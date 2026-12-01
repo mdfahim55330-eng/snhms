@@ -142,11 +142,31 @@
             #sheet table {
                 table-layout: fixed !important;
                 width: 100% !important;
+                border-collapse: collapse !important;
+                font-size: 10.5pt !important;
             }
 
             #sheet th,
             #sheet td {
-                padding: 0.45rem 0.55rem !important;
+                padding: 1.3mm 1.6mm !important;
+                line-height: 1.15 !important;
+                height: 7.4mm !important;
+                font-size: 10.5pt !important;
+            }
+            #sheet thead th {
+                background: #e5e7eb !important;
+                font-weight: 700 !important;
+            }
+            #sheet #summary > div {
+                min-height: 16.2mm !important;
+                padding: 1.8mm !important;
+                border-radius: 1mm !important;
+            }
+            #sheet #summary > div p:first-child {
+                font-size: 9.5pt !important;
+            }
+            #sheet #summary > div p:last-child {
+                font-size: 15pt !important;
                 line-height: 1.2 !important;
             }
 
@@ -218,6 +238,7 @@
 
         <div class="mt-5 overflow-hidden rounded border border-slate-400">
             <table class="w-full text-sm">
+                <colgroup><col style="width:38.83%"><col style="width:11.65%"><col style="width:13.59%"><col style="width:11.65%"><col style="width:10.68%"><col style="width:13.60%"></colgroup>
                 <thead class="bg-slate-100">
                     <tr class="text-left">
                         <th class="border-b border-r border-slate-400 px-3 py-2">Subject</th>
