@@ -76,8 +76,12 @@ function drawMarksheet(doc, data, extra = {}) {
     doc.font("body").fontSize(11).fillColor(COLORS.muted)
         .text(clean(school.address), M, y, { width: innerW, align: "center", lineBreak: false });
     y += 15;
-    if (school.eiin) {
-        doc.text("EIIN: " + clean(school.eiin), M, y, { width: innerW, align: "center", lineBreak: false });
+    // Prefer the EIIN saved with this student's result; fall back to the
+    // school's configured EIIN so the PDF header always shows the available value.
+    const eiin = student.eiin || school.eiin;
+    if (eiin) {
+        doc.font("bold").fontSize(10).fillColor(COLORS.ink)
+            .text("EIIN: " + clean(eiin), M, y, { width: innerW, align: "center", lineBreak: false });
         y += 15;
     }
     y += 6;
