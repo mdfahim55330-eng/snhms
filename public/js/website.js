@@ -236,10 +236,17 @@ function showWebsiteSection(sectionId) {
         }
     }
 }
-document.querySelectorAll("[data-section-button]").forEach((button) => {
-    button.addEventListener("click", () => showWebsiteSection(button.dataset.sectionButton));
-});
-showWebsiteSection("settings");
+const sectionTitles = {settings:"Institution Details", "menu-links":"Three-Line Menu", pages:"Pages", notices:"Notices", staff:"Staff", gallery:"Gallery", routines:"Routines", downloads:"Study Materials"};
+const requestedSection = new URLSearchParams(window.location.search).get("section");
+const allowedSections = Object.keys(sectionTitles);
+const activeSection = allowedSections.includes(requestedSection) ? requestedSection : "settings";
+for (const id of allowedSections) {
+    const section = document.getElementById(id);
+    if (section) section.classList.toggle("hidden", id !== activeSection);
+}
+const sectionTitle = document.getElementById("sectionPageTitle");
+if (sectionTitle) sectionTitle.textContent = sectionTitles[activeSection];
+
 
 App.shell("website").then((user) => {
     if (user) return refresh().catch((error) => { $("#globalMsg").textContent = error.message; });
