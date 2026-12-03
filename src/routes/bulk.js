@@ -68,7 +68,7 @@ router.post("/bulk-preview", upload.single("excelFile"), async (req, res) => {
         response.exam = { id: exam.id, exam_name: exam.exam_name, exam_year: exam.exam_year, class_name: exam.class_name };
         response.counts = analysis.counts;
         response.analysis = analysis.rows.map((r) => ({
-            row: r.row, name: r.name, roll: r.roll, registration: r.registration,
+            row: r.row, name: r.name, roll: r.roll, registration: r.registration, guardian_phone: r.guardian_phone,
             valid: r.valid, state: r.state, errors: r.errors, gpa: r.gpa, grade: r.grade, result: r.result
         }));
     }
