@@ -22,6 +22,7 @@
                     <div><label class="label" for="name">Student name</label><input id="name" class="input" maxlength="200" required></div>
                     <div><label class="label" for="roll">Roll</label><input id="roll" class="input" maxlength="50" inputmode="numeric" required></div>
                     <div><label class="label" for="registration">Registration (optional)</label><input id="registration" class="input" maxlength="100"></div>
+                    <div><label class="label" for="guardian-phone">Guardian Phone Number *</label><input id="guardian-phone" class="input" type="tel" maxlength="16" inputmode="tel" placeholder="01XXXXXXXXX" required></div>
                     <div><label class="label" for="group">Group</label>
                         <select id="group" class="input"><option value="Science">Science</option><option value="Commerce">Commerce</option><option value="Arts">Arts</option><option value="">None</option></select></div>
                 </div>
@@ -128,7 +129,9 @@
         if (!name || !roll) return App.toast("Student name and roll are required.", "error");
         const results = collect();
         if (!results.length) return App.toast("Please enter the marks.", "error");
-        const student = { name: name, roll: roll, registration: App.$("#registration").value.trim(), group_name: App.$("#group").value };
+        const phone = App.$("#guardian-phone").value.trim().replace(/[\\s()-]/g, "");
+        if (!/^(01[3-9]\\d{8}|\\+8801[3-9]\\d{8})$/.test(phone)) return App.toast("Enter a valid Bangladesh guardian mobile number.", "error");
+        const student = { name: name, roll: roll, registration: App.$("#registration").value.trim(), guardian_phone: phone, group_name: App.$("#group").value };
 
         const btn = App.$("#save");
         btn.disabled = true;
@@ -144,7 +147,7 @@
     }
 
     function clearStudent() {
-        ["#name", "#roll", "#registration"].forEach(function (s) { App.$(s).value = ""; });
+        ["#name", "#roll", "#registration", "#guardian-phone"].forEach(function (s) { App.$(s).value = ""; });
         App.$$(".marks").forEach(function (i) { i.value = ""; });
         update();
         App.$("#roll").focus();
@@ -187,6 +190,7 @@
             if (!r.ok) { App.toast(r.data.message || "Could not load the result.", "error"); return; }
             const s = r.data.student;
             App.$("#name").value = s.name || ""; App.$("#roll").value = s.roll || ""; App.$("#registration").value = s.registration || "";
+            App.$("#guardian-phone").value = s.guardian_phone || "";
             App.$("#group").value = s.group_name || "";
             const note = App.$("#exam-note");
             note.textContent = s.exam_name + " " + s.exam_year + " - " + s.class_name + " (the exam of an existing result cannot be changed)";
