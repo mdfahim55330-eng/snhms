@@ -88,7 +88,6 @@ router.get("/results", async (req, res) => {
     if (search) {
         conditions.push(`(name ILIKE ? OR roll ILIKE ? OR registration ILIKE ? OR guardian_phone ILIKE ?)`);
         const like = `%${search.replace(/[\\%_]/g, "\\$&")}%`;
-        params.push(like, like, like);")}%`;
         params.push(like, like, like, like);
     }
     if (className) { conditions.push(`class_name = ?`); params.push(className); }
@@ -409,7 +408,7 @@ router.put("/results/:id", async (req, res) => {
     );
     const oldMarks = new Map(oldRows.map((r) => [Number(r.subject_id), { marks: Number(r.marks), name: r.subject_name }]));
 
-    const student = { ...data.student, roll: data.student.roll.trim() };
+    const student = { ...data.student, roll: data.student.roll.trim(), guardian_phone: normalizeGuardianPhone(data.student.guardian_phone) };
 
     await db.tx(async (client) => {
         const dup = await findDuplicate(client, {
