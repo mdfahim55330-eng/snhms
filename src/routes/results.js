@@ -87,7 +87,6 @@ router.get("/results", async (req, res) => {
 
     if (search) {
         conditions.push(`(name ILIKE ? OR roll ILIKE ? OR registration ILIKE ? OR guardian_phone ILIKE ?)`);
-        const like = \`%\${search.replace(/[\\%_]/g, "\\$&")}%\`;
         const like = `%${search.replace(/[\\%_]/g, "\\$&")}%`;
         params.push(like, like, like);")}%`;
         params.push(like, like, like, like);
