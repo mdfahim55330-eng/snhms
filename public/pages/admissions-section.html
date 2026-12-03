@@ -66,7 +66,7 @@
  const panels={settings:"admission-settings-panel","academic-years":"academic-years-panel","admit-controls":"admit-controls-panel",applications:"applications-panel"};
  const selected=panels[key]||panels.settings;
  document.querySelectorAll("#main > section").forEach(el=>{
-   if(el.id==="summary")return;
+   if(!el.id||el.id==="summary")return;
    if(el.id===selected){el.classList.remove("hidden");}
    else el.classList.add("hidden");
  });
