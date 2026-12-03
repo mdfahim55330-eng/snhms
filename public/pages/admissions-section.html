@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admission & Admit Card Management</title>
+<link rel="icon" href="/6716-removebg-preview.png?v=3">
+<link rel="stylesheet" href="/css/app.css?v=admissions-workspace-premium-20261203">
+</head>
+<body>
+<main id="main" data-title="Admission Management" class="hidden space-y-6">
+<section class="rounded-2xl bg-gradient-to-r from-brand-900 to-brand-600 p-6 text-white shadow-soft sm:p-8">
+<div class="flex flex-wrap items-center justify-between gap-4"><div>
+<p class="text-xs font-bold uppercase tracking-[.18em] text-brand-100">Institution Administration</p>
+<h2 class="mt-2 text-2xl font-bold sm:text-3xl">Admission & Admit Card Management</h2>
+<p class="mt-2 max-w-2xl text-sm text-brand-100">Manage application fees, admission exam details, application approvals, payment verification, and admit cards from one place.</p>
+</div><div class="flex flex-wrap gap-2"><a href="/pages/admissions.html" class="btn border border-white/30 bg-white/10 text-white hover:bg-white/20">← Admission Dashboard</a><a href="/pages/website.html" class="btn border border-white/30 bg-white/10 text-white hover:bg-white/20">Website Management</a></div></div>
+</section>
+<section id="summary" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-live="polite"></section>
+<section id="admission-settings-panel" class="card space-y-5">
+<div><h2 class="card-title">Admission Application & Exam Settings</h2><p class="text-sm text-slate-500">Set the application fee to 0 to make applications completely free. No payment is required for the admit card.</p></div>
+<form id="admissionSettings" class="space-y-4">
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+<label class="label">Application Fee (BDT; enter 0 for free)<input class="input mt-1" type="number" min="0" step="0.01" name="admission_fee" value="0" required></label>
+<label class="label">Admission Exam Date<input class="input mt-1" type="date" name="admission_exam_date"></label>
+<label class="label">Exam Time<input class="input mt-1" name="admission_exam_time" placeholder="10:00 AM"></label>
+<label class="label sm:col-span-2 lg:col-span-3">Admission Test Subjects (one subject per line)<textarea class="input mt-1 min-h-28" name="admission_exam_subjects" placeholder="বাংলা&#10;English&#10;গণিত&#10;সাধারণ জ্ঞান"></textarea><span class="mt-1 block text-xs font-normal text-slate-500">All subjects will be examined on the same day. These subjects will appear on every admit card.</span></label>
+<label class="label">Exam Center<input class="input mt-1" name="admission_exam_center"></label>
+<label class="label">bKash Number (Optional)<input class="input mt-1" name="admission_bkash"></label>
+<label class="label">Nagad Number (Optional)<input class="input mt-1" name="admission_nagad"></label>
+<label class="label">Rocket Number (Optional)<input class="input mt-1" name="admission_rocket"></label>
+<label class="label">Enable Online Payment<select class="input mt-1" name="admission_online_payment"><option value="false">Disabled</option><option value="true">Enabled</option></select></label>
+<label class="label">Enable Payment at School<select class="input mt-1" name="admission_school_payment"><option value="false">Disabled</option><option value="true">Enabled</option></select></label>
+</div>
+<label class="label">Payment Instructions<textarea class="input mt-1 min-h-20" name="admission_payment_note"></textarea></label>
+<label class="label">Admission Exam Instructions<textarea class="input mt-1 min-h-24" name="admission_exam_instructions"></textarea></label>
+<div class="flex flex-wrap items-center gap-3"><button class="btn-primary" type="submit">Save Settings</button><span id="settingsMessage" class="text-sm text-slate-500" role="status"></span></div>
+</form></section>
+<section id="academic-years-panel" class="card space-y-4">
+<div><h2 class="card-title">Academic Year Management</h2><p class="text-sm text-slate-500">Add the admission year that applicants can select. Only active years appear on the public application form. Application numbers restart at 01 for each year and are shared across all classes.</p></div>
+<form id="academicYearForm" class="flex flex-wrap items-end gap-3">
+<label class="label min-w-48 flex-1">New Academic Year<input class="input mt-1" type="number" name="year" min="2000" max="2099" step="1" placeholder="2028" required></label>
+<button class="btn-primary" type="submit">Add Academic Year</button>
+<span id="academicYearMessage" class="text-sm" role="status"></span>
+</form>
+<div class="table-wrap"><table class="table"><thead><tr><th>Academic Year</th><th>Status</th><th>Public Form</th><th>Action</th></tr></thead><tbody id="academicYearRows"><tr><td colspan="4" class="py-6 text-center text-slate-400">Loading...</td></tr></tbody></table></div>
+</section>
+<section id="admit-controls-panel" class="card space-y-4">
+<div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="card-title">Admit Card Controls</h2><p class="text-sm text-slate-500">Only accepted applicants will receive an admit card. Admit cards can be enabled or disabled individually for each student.</p></div>
+<div class="flex flex-wrap gap-2"><button type="button" id="enableAll" class="btn-secondary btn-sm">Enable All Accepted Admit Cards</button><button type="button" id="disableAll" class="btn-secondary btn-sm">Disable All Admit Cards</button></div></div>
+<p class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">When the fee is 0, students with Accepted status and Admit Card enabled can print their admit cards without payment verification.</p>
+</section>
+<section id="applications-panel" class="card space-y-4">
+<div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="card-title">Admission Applications</h2><p class="text-sm text-slate-500">Print each applicant's application form and admit card. You can also manage application approvals, payments, and admit card rolls.</p></div><a class="btn-primary" href="/api/admin/website/admissions/export.xlsx">Download Excel</a></div>
+<div class="flex flex-wrap gap-3"><input id="admissionSearch" class="input min-w-56 flex-1" placeholder="Search by name, application number, phone, or class">
+<select id="statusFilter" class="input w-full sm:w-48"><option value="">All Applications</option><option>Pending</option><option>Reviewed</option><option>Accepted</option><option>Rejected</option><option>Waiting List</option></select>
+<button type="button" id="refreshAdmissions" class="btn-secondary">Refresh</button></div>
+<div class="table-wrap"><table class="table min-w-[1200px]"><thead><tr><th>Application No. / Student</th><th>Class / Phone</th><th>Application Status</th><th>Payment</th><th>Admit Roll</th><th>Admit Card</th><th>Admin Note</th><th>Save</th><th>Print</th><th>Delete</th></tr></thead>
+<tbody id="admissionRows"><tr><td colspan="10" class="py-8 text-center text-slate-400">Loading...</td></tr></tbody></table></div>
+<p id="pageMessage" class="text-sm" role="status"></p>
+</section>
+</main>
+<script src="/js/app.js?v=admissions-admin-1"></script>
+<script>
+(function(){
+ const key=new URLSearchParams(location.search).get("section")||"settings";
+ const panels={settings:"admission-settings-panel","academic-years":"academic-years-panel","admit-controls":"admit-controls-panel",applications:"applications-panel"};
+ const selected=panels[key]||panels.settings;
+ document.querySelectorAll("#main > section").forEach(el=>{
+   if(el.id==="summary")return;
+   if(el.id===selected){el.classList.remove("hidden");}
+   else el.classList.add("hidden");
+ });
+ const labels={settings:"Admission Settings","academic-years":"Academic Year Management","admit-controls":"Admit Card Controls",applications:"Admission Applications"};
+ const title=document.querySelector("#main h2");
+ if(title)title.textContent=labels[key]||labels.settings;
+})();
+</script>
+<script src="/js/admissions.js?v=admissions-admin-1"></script>
+</body></html>
