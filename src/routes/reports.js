@@ -189,7 +189,7 @@ router.get("/export/results.csv", async (req, res) => {
     const columns = exportColumns(report);
     const escapeCsv = (value) => {
         const text = String(value === null || value === undefined ? "" : value);
-        return /[",\\r\\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+        return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
     };
     const lines = [
         columns.map((column) => escapeCsv(column.header)).join(","),
@@ -198,7 +198,7 @@ router.get("/export/results.csv", async (req, res) => {
             return columns.map((column) => escapeCsv(row[column.key])).join(",");
         })
     ];
-    const csv = "\\uFEFF" + lines.join("\\r\\n");
+    const csv = "\uFEFF" + lines.join("\r\n");
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
     res.setHeader("Content-Disposition", 'attachment; filename="' + exportFilename(scope, "csv") + '"');
     res.setHeader("Cache-Control", "private, no-store");
