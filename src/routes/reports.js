@@ -1,6 +1,7 @@
 "use strict";
 
 const express = require("express");
+const ExcelJS = require("exceljs");
 const db = require("../db");
 const config = require("../config");
 const { getExamReport, buildStatistics } = require("../services/reports");
@@ -38,7 +39,7 @@ router.get("/reports/options", async (req, res) => {
     res.json({ success: true, options });
 });
 
-// Merit list uses the same GPA-first, then total-marks ranking as every other report.
+// Merit list uses the same Pass-only position formula as every other report.
 router.get("/reports/merit", async (req, res) => {
     const report = await getExamReport(readScope(req.query));
     res.json({ success: true, meta: report.meta, subjects: report.subjects, students: report.students });
@@ -112,6 +113,121 @@ router.get("/reports/marksheets.pdf", async (req, res) => {
         }
         doc.destroy(error);
     }
+});
+
+// Export the selected All Results report as CSV or Excel.
+function filterExportStudents(report, query) {
+    const status = String(query.status || "").trim();
+    const search = String(query.search || "").trim().toLowerCase();
+    let students = report.students;
+    if (status) students = students.filter((s) => s.status === status);
+    if (search) {
+        students = students.filter((s) =>
+            [s.name, s.roll, s.registration].some((value) => String(value || "").toLowerCase().includes(search))
+        );
+    }
+    return students;
+}
+
+function exportColumns(report) {
+    return [
+        { header: "Position", key: "position", width: 12 },
+        { header: "Roll", key: "roll", width: 14 },
+        { header: "Name", key: "name", width: 28 },
+        { header: "Class", key: "class_name", width: 14 },
+        { header: "Exam", key: "exam_name", width: 20 },
+        { header: "Year", key: "exam_year", width: 10 },
+        { header: "Group", key: "group_name", width: 14 },
+        ...report.subjects.map((subject) => ({
+            header: subject.not_held ? subject.subject_name + " (N/A)" : subject.subject_name,
+            key: "subject_" + subject.id,
+            width: 16
+        })),
+        { header: "Total Marks", key: "total_marks", width: 14 },
+        { header: "Full Marks", key: "total_full_marks", width: 14 },
+        { header: "GPA", key: "final_gpa", width: 10 },
+        { header: "Grade", key: "final_grade", width: 10 },
+        { header: "Result", key: "result_status", width: 12 },
+        { header: "Status", key: "status", width: 14 }
+    ];
+}
+
+function exportRow(student, report) {
+    const row = {
+        position: student.position == null ? "-" : student.position,
+        roll: student.roll,
+        name: student.name,
+        class_name: report.meta.class_name,
+        exam_name: report.meta.exam_name,
+        exam_year: report.meta.exam_year,
+        group_name: student.group_name,
+        total_marks: student.total_marks,
+        total_full_marks: student.total_full_marks,
+        final_gpa: student.final_gpa,
+        final_grade: student.final_grade,
+        result_status: student.result_status,
+        status: student.status
+    };
+    report.subjects.forEach((subject) => {
+        row["subject_" + subject.id] = student.marks[subject.id] === undefined ? "" : student.marks[subject.id];
+    });
+    return row;
+}
+
+function exportFilename(scope, extension) {
+    const safe = (value) => String(value || "").normalize("NFKD")
+        .replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "report";
+    return "all-results-" + safe(scope.class_name) + "-" + safe(scope.exam_name) + "-" + scope.exam_year + "." + extension;
+}
+
+router.get("/export/results.csv", async (req, res) => {
+    const scope = readScope(req.query);
+    const report = await getExamReport(scope);
+    const students = filterExportStudents(report, req.query);
+    if (students.length === 0) throw httpError(404, "No results found for the selected filters.");
+
+    const columns = exportColumns(report);
+    const escapeCsv = (value) => {
+        const text = String(value === null || value === undefined ? "" : value);
+        return /[",\\r\\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+    };
+    const lines = [
+        columns.map((column) => escapeCsv(column.header)).join(","),
+        ...students.map((student) => {
+            const row = exportRow(student, report);
+            return columns.map((column) => escapeCsv(row[column.key])).join(",");
+        })
+    ];
+    const csv = "\\uFEFF" + lines.join("\\r\\n");
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", 'attachment; filename="' + exportFilename(scope, "csv") + '"');
+    res.setHeader("Cache-Control", "private, no-store");
+    res.send(csv);
+});
+
+router.get("/export/results.xlsx", async (req, res) => {
+    const scope = readScope(req.query);
+    const report = await getExamReport(scope);
+    const students = filterExportStudents(report, req.query);
+    if (students.length === 0) throw httpError(404, "No results found for the selected filters.");
+
+    const workbook = new ExcelJS.Workbook();
+    workbook.creator = "School Result System";
+    workbook.subject = "All student results";
+    workbook.title = "All Results - " + scope.class_name + " - " + scope.exam_name + " " + scope.exam_year;
+    const sheet = workbook.addWorksheet("All Results");
+    sheet.columns = exportColumns(report);
+    sheet.addRows(students.map((student) => exportRow(student, report)));
+    sheet.getRow(1).font = { bold: true, color: { argb: "FFFFFFFF" } };
+    sheet.getRow(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E3A8A" } };
+    sheet.views = [{ state: "frozen", ySplit: 1 }];
+    sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: sheet.columnCount } };
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    res.setHeader("Content-Disposition", 'attachment; filename="' + exportFilename(scope, "xlsx") + '"');
+    res.setHeader("Cache-Control", "private, no-store");
+    res.send(Buffer.from(buffer));
 });
 
 // Summary, grade distribution, group performance and subject-wise statistics.
