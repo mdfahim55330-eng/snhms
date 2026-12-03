@@ -78,53 +78,14 @@ function renderItems(key, items) {
     }).join("") || '<p class="py-4 text-sm text-slate-400">No information available.</p>';
 }
 
-function renderAdmissions(admissions, summary) {
-    const stats = [
-        ["Total Applications", summary.total, "bg-brand-100 text-brand-700"],
-        ["Pending", summary.pending, "bg-amber-100 text-amber-700"],
-        ["Reviewed", summary.reviewed, "bg-violet-100 text-violet-700"],
-        ["Accepted", summary.accepted, "bg-emerald-100 text-emerald-700"],
-        ["Rejected", summary.rejected, "bg-red-100 text-red-700"]
-    ];
-    $("#admission-summary").innerHTML = stats.map(([label, count, tone]) =>
-        '<article class="card flex items-center gap-3 !p-4"><div class="flex h-10 w-10 items-center justify-center rounded-xl ' +
-        tone + '">' + App.icon("users", "h-5 w-5") + '</div><div><p class="text-xs font-semibold text-slate-500">' +
-        label + '</p><p class="text-2xl font-bold text-slate-900">' + esc(count) + "</p></div></article>"
-    ).join("");
-
-    const statusLabels = { Pending: "Pending", Reviewed: "Reviewed", Accepted: "Accepted", Rejected: "Rejected" };
-    $("#list-admissions").innerHTML = admissions.map((item) =>
-        "<tr><td>" + esc(item.application_no || String(item.id).padStart(6, "0")) + '</td><td class="font-semibold text-slate-900">' + esc(item.student_name) +
-        (item.student_name_en ? '<small class="block text-slate-500">' + esc(item.student_name_en) + '</small>' : "") +
-        "</td><td>" + esc([item.father_name, item.mother_name].filter(Boolean).join(" / ") || item.guardian_name) + "</td><td>" + esc(item.class_name) + "</td><td>" +
-        esc(item.phone) + "</td><td>" + esc(App.fmtDate(item.created_at)) + '</td><td><select class="input min-w-32" data-admission="' +
-        esc(item.id) + '">' + Object.entries(statusLabels).map(([status, label]) =>
-            '<option value="' + status + '"' + (item.status === status ? " selected" : "") + ">" + label + "</option>"
-        ).join("") + "</select></td></tr>"
-    ).join("") || '<tr><td colspan="7" class="px-3 py-10 text-center text-sm text-slate-400">No admission applications have been submitted yet.</td></tr>';
-}
-
 async function refresh() {
-    const [siteResponse, admissionsResponse, summaryResponse] = await Promise.all([
-        api("/api/admin/website/data"),
-        api("/api/admin/website/admissions"),
-        api("/api/admin/website/admissions/summary")
-    ]);
+    const siteResponse = await api("/api/admin/website/data");
     const data = siteResponse.data;
 
     for (const key of Object.keys(definitions)) {
         const table = key === "menu" ? "site_menu_links" : "site_" + key;
         renderItems(key, data[table] || []);
     }
-
-    renderAdmissions(admissionsResponse.items || [], summaryResponse.summary || {});
-
-    $("#list-messages").innerHTML = (data.site_messages || []).map((item) =>
-        '<article class="border-t border-slate-100 py-3"><div class="flex flex-wrap items-start justify-between gap-3"><div>' +
-        '<b class="text-sm text-slate-900">' + esc(item.subject || item.name) + '</b><p class="mt-1 text-xs text-slate-500">' +
-        esc(item.name) + " · " + esc(item.phone) + " · " + esc(item.email) + '</p><p class="mt-2 text-sm text-slate-700">' +
-        esc(item.message) + '</p></div><button class="btn-secondary btn-sm" data-read="' + esc(item.id) + '">Mark as Read</button></div></article>'
-    ).join("") || '<p class="py-4 text-sm text-slate-400">No messages available.</p>';
 
     const settingsForm = $("#settingsForm");
     for (const setting of data.site_settings || []) {
@@ -289,34 +250,26 @@ document.addEventListener("click", async (event) => {
         return;
     }
 
-    const readButton = event.target.closest("[data-read]");
-    if (readButton) {
-        try {
-            await api("/api/admin/website/messages/" + readButton.dataset.read + "/read", {
-                method: "PUT",
-                body: "{}"
-            });
-            await refresh();
-        } catch (error) {
-            $("#globalMsg").textContent = error.message;
-        }
-    }
 });
 
-document.addEventListener("change", async (event) => {
-    const select = event.target.closest("[data-admission]");
-    if (!select) return;
-    try {
-        await api("/api/admin/website/admissions/" + select.dataset.admission, {
-            method: "PUT",
-            body: JSON.stringify({ status: select.value })
-        });
-        await refresh();
-    } catch (error) {
-        $("#globalMsg").textContent = error.message;
-        await refresh().catch(() => {});
+function showWebsiteSection(sectionId) {
+    const allowed = ["settings", "menu-links", "pages", "notices", "staff", "gallery", "routines", "downloads"];
+    if (!allowed.includes(sectionId)) sectionId = "settings";
+    for (const id of allowed) {
+        const section = document.getElementById(id);
+        const button = document.querySelector('[data-section-button="' + id + '"]');
+        if (section) section.classList.toggle("hidden", id !== sectionId);
+        if (button) {
+            button.classList.toggle("btn-primary", id === sectionId);
+            button.classList.toggle("btn-secondary", id !== sectionId);
+            button.setAttribute("aria-pressed", id === sectionId ? "true" : "false");
+        }
     }
+}
+document.querySelectorAll("[data-section-button]").forEach((button) => {
+    button.addEventListener("click", () => showWebsiteSection(button.dataset.sectionButton));
 });
+showWebsiteSection("settings");
 
 App.shell("website").then((user) => {
     if (user) return refresh().catch((error) => { $("#globalMsg").textContent = error.message; });
