@@ -51,10 +51,10 @@ function duplicateMessage(roll, existing) {
 }
 
 function normalizeGuardianPhone(value) {
-    const digits = String(value || "").replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/[\\s()-]/g, "");
-    if (/^01[3-9]\\d{8}$/.test(digits)) return digits;
-    if (/^8801[3-9]\\d{8}$/.test(digits)) return "0" + digits.slice(2);
-    if (/^\\+8801[3-9]\\d{8}$/.test(digits)) return "0" + digits.slice(3);
+    const digits = String(value || "").replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/[\s()-]/g, "");
+    if (/^01[3-9]\d{8}$/.test(digits)) return digits;
+    if (/^8801[3-9]\d{8}$/.test(digits)) return "0" + digits.slice(2);
+    if (/^\+8801[3-9]\d{8}$/.test(digits)) return "0" + digits.slice(3);
     return "";
 }
 
@@ -87,7 +87,7 @@ router.get("/results", async (req, res) => {
 
     if (search) {
         conditions.push(`(name ILIKE ? OR roll ILIKE ? OR registration ILIKE ? OR guardian_phone ILIKE ?)`);
-        const like = `%${search.replace(/[\\%_]/g, "\\conditions.push(`(name ILIKE ? OR roll ILIKE ? OR registration ILIKE ?)`);
+        const like = \`%\${search.replace(/[\\%_]/g, "\\$&")}%\`;
         const like = `%${search.replace(/[\\%_]/g, "\\$&")}%`;
         params.push(like, like, like);")}%`;
         params.push(like, like, like, like);
