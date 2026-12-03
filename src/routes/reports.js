@@ -42,7 +42,8 @@ router.get("/reports/options", async (req, res) => {
 // Merit list uses the same Pass-only position formula as every other report.
 router.get("/reports/merit", async (req, res) => {
     const report = await getExamReport(readScope(req.query));
-    res.json({ success: true, meta: report.meta, subjects: report.subjects, students: report.students });
+    const students = report.students.map(({ guardian_phone, ...student }) => student);
+    res.json({ success: true, meta: report.meta, subjects: report.subjects, students });
 });
 
 // Complete tabulation data, including school heading and each subject's marks.
@@ -53,7 +54,7 @@ router.get("/reports/tabulation", async (req, res) => {
         school: config.school,
         meta: report.meta,
         subjects: report.subjects,
-        students: report.students
+        students: report.students.map(({ guardian_phone, ...student }) => student)
     });
 });
 
@@ -129,7 +130,7 @@ function filterExportStudents(report, query) {
     if (status) students = students.filter((s) => s.status === status);
     if (search) {
         students = students.filter((s) =>
-            [s.name, s.roll, s.registration].some((value) => String(value || "").toLowerCase().includes(search))
+            [s.name, s.roll, s.registration, s.guardian_phone].some((value) => String(value || "").toLowerCase().includes(search))
         );
     }
     return students;
@@ -144,6 +145,7 @@ function exportColumns(report) {
         { header: "Exam", key: "exam_name", width: 20 },
         { header: "Year", key: "exam_year", width: 10 },
         { header: "Group", key: "group_name", width: 14 },
+        { header: "Guardian Phone", key: "guardian_phone", width: 20 },
         ...report.subjects.map((subject) => ({
             header: subject.not_held ? subject.subject_name + " (N/A)" : subject.subject_name,
             key: "subject_" + subject.id,
@@ -167,6 +169,7 @@ function exportRow(student, report) {
         exam_name: report.meta.exam_name,
         exam_year: report.meta.exam_year,
         group_name: student.group_name,
+        guardian_phone: student.guardian_phone || "",
         total_marks: student.total_marks,
         total_full_marks: student.total_full_marks,
         final_gpa: student.final_gpa,
