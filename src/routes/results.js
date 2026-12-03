@@ -50,10 +50,19 @@ function duplicateMessage(roll, existing) {
         `Please use a different roll or edit the existing result.`;
 }
 
+function normalizeGuardianPhone(value) {
+    const digits = String(value || "").replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d)).replace(/[\\s()-]/g, "");
+    if (/^01[3-9]\\d{8}$/.test(digits)) return digits;
+    if (/^8801[3-9]\\d{8}$/.test(digits)) return "0" + digits.slice(2);
+    if (/^\\+8801[3-9]\\d{8}$/.test(digits)) return "0" + digits.slice(3);
+    return "";
+}
+
 const studentSchema = z.object({
     name: text(200, "Student name"),
     roll: text(50, "Roll"),
     registration: z.string().trim().max(100).optional().default(""),
+    guardian_phone: z.string().trim().min(1, "Guardian phone number is required.").max(30).refine((value) => !!normalizeGuardianPhone(value), "Enter a valid Bangladesh mobile number (01XXXXXXXXX or +8801XXXXXXXXX)."),
     group_name: z.string().trim().max(50).optional().default("")
 }).passthrough();
 
@@ -77,9 +86,11 @@ router.get("/results", async (req, res) => {
     const params = [];
 
     if (search) {
-        conditions.push(`(name ILIKE ? OR roll ILIKE ? OR registration ILIKE ?)`);
+        conditions.push(`(name ILIKE ? OR roll ILIKE ? OR registration ILIKE ? OR guardian_phone ILIKE ?)`);
+        const like = `%${search.replace(/[\\%_]/g, "\\conditions.push(`(name ILIKE ? OR roll ILIKE ? OR registration ILIKE ?)`);
         const like = `%${search.replace(/[\\%_]/g, "\\$&")}%`;
-        params.push(like, like, like);
+        params.push(like, like, like);")}%`;
+        params.push(like, like, like, like);
     }
     if (className) { conditions.push(`class_name = ?`); params.push(className); }
     if (examName) { conditions.push(`exam_name = ?`); params.push(examName); }
@@ -93,7 +104,7 @@ router.get("/results", async (req, res) => {
 
     const where = conditions.length ? " WHERE " + conditions.join(" AND ") : "";
     const rows = await db.all(
-        `SELECT id, name, roll, registration, class_name, group_name, exam_name, exam_year,
+        `SELECT id, name, roll, registration, guardian_phone, class_name, group_name, exam_name, exam_year,
                 final_gpa, final_grade, result_status, status, created_at
          FROM students${where}
          ORDER BY id DESC
@@ -262,7 +273,7 @@ router.get("/results/:id", async (req, res) => {
     const studentId = idParam(req);
 
     const student = await db.one(
-        `SELECT id, name, roll, registration, class_name, group_name, exam_name, exam_year,
+        `SELECT id, name, roll, registration, guardian_phone, class_name, group_name, exam_name, exam_year,
                 institute_name, eiin, status, final_gpa, final_grade, result_status
          FROM students WHERE id = ?`,
         [studentId]
@@ -321,7 +332,7 @@ router.post("/results/individual", async (req, res) => {
     const notHeldIds = new Set(notHeldRows.map((row) => Number(row.subject_id)));
     assertAllMainSubjects(classSubjects, graded.processed, notHeldIds);
 
-    const student = { ...data.student, roll: data.student.roll.trim() };
+    const student = { ...data.student, roll: data.student.roll.trim(), guardian_phone: normalizeGuardianPhone(data.student.guardian_phone) };
 
     const studentId = await db.tx(async (client) => {
         const dup = await findDuplicate(client, {
@@ -414,10 +425,10 @@ router.put("/results/:id", async (req, res) => {
         try {
             await client.query(
                 `UPDATE students
-                 SET name = $1, roll = $2, registration = $3, group_name = $4,
-                     final_gpa = $5, final_grade = $6, result_status = $7, updated_at = now()
-                 WHERE id = $8`,
-                [student.name, student.roll, student.registration || "", student.group_name || "",
+                 SET name = $1, roll = $2, registration = $3, guardian_phone = $4, group_name = $5,
+                     final_gpa = $6, final_grade = $7, result_status = $8, updated_at = now()
+                 WHERE id = $9`,
+                [student.name, student.roll, student.registration || "", student.guardian_phone, student.group_name || "",
                  graded.final.gpa, graded.final.grade, graded.final.status, studentId]
             );
         } catch (error) {
