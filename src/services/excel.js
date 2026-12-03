@@ -117,6 +117,7 @@ const NAME_KEYS = ["Name", "Student Name", "StudentName", "নাম"];
 const ROLL_KEYS = ["Roll", "Roll No", "Roll Number", "রোল"];
 const REG_KEYS = ["Registration", "Reg", "Registration No", "Registration Number", "রেজিস্ট্রেশন"];
 const GROUP_KEYS = ["Group", "Group Name", "গ্রুপ"];
+const GUARDIAN_PHONE_KEYS = ["Guardian Phone", "Guardian Phone Number", "Guardian Mobile", "Guardian Mobile Number", "Phone", "Mobile", "অভিভাবকের মোবাইল", "অভিভাবকের ফোন"];
 
 function findColumn(columns, wantedKeys) {
     const wanted = wantedKeys.map(normalizeKey);
@@ -147,6 +148,8 @@ function analyzeRows({ columns, rows, subjects, existing, duplicateMode, lockPub
     }
     const regCol = findColumn(columns, REG_KEYS);
     const groupCol = findColumn(columns, GROUP_KEYS);
+    const guardianPhoneCol = findColumn(columns, GUARDIAN_PHONE_KEYS);
+    if (!guardianPhoneCol) throw httpError(400, "Excel must contain a Guardian Phone Number column.");
 
     const subjectCols = subjects.map((subject) => ({ subject, col: subjectColumn(columns, subject) }));
     const isFourth = (subject) => String(subject.subject_type || "").toLowerCase() === "fourth";
@@ -179,12 +182,16 @@ function analyzeRows({ columns, rows, subjects, existing, duplicateMode, lockPub
         const roll = bnToAsciiDigits(text(row[rollCol]));
         const registration = regCol ? text(row[regCol]) : "";
         const groupName = groupCol ? text(row[groupCol]) : "";
+        const rawPhone = bnToAsciiDigits(text(row[guardianPhoneCol]));
+        const compactPhone = rawPhone.replace(/[\s()-]/g, "");
+        const guardianPhone = /^01[3-9]\d{8}$/.test(compactPhone) ? compactPhone : /^8801[3-9]\d{8}$/.test(compactPhone) ? "0" + compactPhone.slice(2) : /^\+8801[3-9]\d{8}$/.test(compactPhone) ? "0" + compactPhone.slice(3) : "";
 
         const item = {
             row: row.__row,
             name,
             roll,
             registration,
+            guardian_phone: guardianPhone,
             group_name: groupName,
             marks: [],
             errors: [],
@@ -198,6 +205,7 @@ function analyzeRows({ columns, rows, subjects, existing, duplicateMode, lockPub
         if (!name) item.errors.push("Student name is missing.");
         if (!roll) item.errors.push("Roll is missing.");
         if (name.length > 200) item.errors.push("Student name is too long.");
+        if (!guardianPhone) item.errors.push("A valid Bangladesh Guardian Phone Number is required (01XXXXXXXXX or +8801XXXXXXXXX).");
 
         // marks
         for (const { subject, col } of subjectCols) {
@@ -289,7 +297,7 @@ async function buildTemplate({ subjects, exam }) {
         ? subjects.map((s) => `${s.subject_name} (${s.subject_code})`)
         : ["Bangla (101)", "English (107)", "Mathematics (109)"];
 
-    const headers = ["Name", "Roll", "Registration", "Group", ...subjectHeaders];
+    const headers = ["Name", "Roll", "Registration", "Guardian Phone", "Group", ...subjectHeaders];
 
     const data = workbook.addWorksheet("Data");
     data.addRow(headers);
@@ -303,7 +311,7 @@ async function buildTemplate({ subjects, exam }) {
     example.getRow(1).font = { bold: true };
     const sampleMarks = (hasSubjects ? subjects : [{ full_marks: 100 }, { full_marks: 100 }, { full_marks: 100 }])
         .map((s) => Math.max(0, Math.round(Number(s.full_marks) * 0.8)));
-    example.addRow(["Sample Student", 1, "REG-0001", "", ...sampleMarks]);
+    example.addRow(["Sample Student", 1, "REG-0001", "01712345678", "", ...sampleMarks]);
     example.columns = data.columns.map((c) => ({ width: c.width }));
 
     const help = workbook.addWorksheet("Instructions");
@@ -311,7 +319,7 @@ async function buildTemplate({ subjects, exam }) {
         "How to fill this file",
         exam ? `Exam: ${exam.exam_name} - Class ${exam.class_name} - ${exam.exam_year}` : "This is a generic demo. Download the template again after choosing an exam to get its real subject columns.",
         "1. Type students in the 'Data' sheet, one student per row, starting from row 2. Do not rename or delete the column headings.",
-        "2. Name and Roll are required. Registration and Group are optional.",
+        "2. Name, Roll and a valid Bangladesh Guardian Phone Number are required. Use 01XXXXXXXXX or +8801XXXXXXXXX. Registration and Group are optional.",
         "3. Enter marks (0 to full marks) in subjects that were examined. If a subject exam was NOT held, enter N/A in that subject column for EVERY student. Do not leave cells blank.",
         "4. The 'Example' sheet is only an example. Only the FIRST sheet ('Data') is imported.",
         "5. Save as .xlsx (Excel Workbook)."
