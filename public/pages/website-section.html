@@ -88,23 +88,6 @@
                 <label class="label">Achievements (Bangla)<textarea class="input mt-1 min-h-24 normal-case tracking-normal" name="achievements"></textarea></label>
                 <label class="label">Achievements (English)<textarea class="input mt-1 min-h-24 normal-case tracking-normal" name="achievements_en"></textarea></label>
             </div>
-            <section class="rounded-xl border border-brand-100 bg-brand-50/40 p-4 space-y-3">
-                <h3 class="font-bold text-slate-800">Admission Fee, Payment & Exam Information</h3>
-                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    <label class="label">Application Fee (BDT; 0 = Free)<input class="input mt-1" type="number" min="0" step="0.01" name="admission_fee" value="0"></label>
-                    <label class="label">bKash Number<input class="input mt-1" name="admission_bkash"></label>
-                    <label class="label">Nagad Number<input class="input mt-1" name="admission_nagad"></label>
-                    <label class="label">Rocket Number<input class="input mt-1" name="admission_rocket"></label>
-                    <label class="label">Exam Date<input class="input mt-1" type="date" name="admission_exam_date"></label>
-                    <label class="label">Exam Time<input class="input mt-1" name="admission_exam_time" placeholder="10:00 AM"></label>
-                    <label class="label">Exam Center<input class="input mt-1" name="admission_exam_center"></label>
-                    <label class="label">Enable Online Payment (true/false)<input class="input mt-1" name="admission_online_payment" value="true"></label>
-                    <label class="label">Enable In-Person School Payment (true/false)<input class="input mt-1" name="admission_school_payment" value="true"></label>
-                </div>
-                <label class="label">Payment Instructions<textarea class="input mt-1" name="admission_payment_note"></textarea></label>
-                <label class="label">Exam Instructions<textarea class="input mt-1" name="admission_exam_instructions"></textarea></label>
-                <p class="text-xs text-slate-500">The administrator will verify bKash/Nagad/Rocket Transaction IDs. No automatic payment gateway is connected.</p>
-            </section>
             <div class="flex flex-wrap items-center gap-3">
                 <button type="submit" class="btn-primary">Save Information</button>
                 <span id="settingsMsg" class="text-sm text-slate-500" role="status"></span>
