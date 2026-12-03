@@ -29,7 +29,10 @@ const STAFF_PAGES = {
     "statistics": "any",
     "users": "admin",
     "website": "admin",
-    "admissions": "admin"
+    "website-section": "admin",
+    "website-edit": "admin",
+    "admissions": "admin",
+    "admissions-section": "admin"
 };
 
 async function guardStaffPages(req, res, next) {
