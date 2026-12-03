@@ -87,6 +87,18 @@
         }).join("") || App.emptyRow(11, "No results found.");
     }
 
+    function updateExportLinks() {
+        if (!scope) return;
+        const p = new URLSearchParams(App.scopeQuery(scope));
+        const status = App.$("#status").value;
+        const search = App.$("#search").value.trim();
+        if (status) p.set("status", status);
+        if (search) p.set("search", search);
+        const query = p.toString();
+        App.$("#l-csv").href = "/api/admin/export/results.csv?" + query;
+        App.$("#l-xlsx").href = "/api/admin/export/results.xlsx?" + query;
+    }
+
     async function load() {
         const p = new URLSearchParams();
         if (scope) { p.set("class_name", scope.class_name); p.set("exam_name", scope.exam_name); p.set("exam_year", scope.exam_year); }
@@ -101,7 +113,7 @@
             App.$("#bulk-title").textContent = scope.class_name + " - " + scope.exam_name + " " + scope.exam_year;
             const link = function (id, url) { const el = App.$(id); if (el) el.href = url; };   // admin-only links do not exist for teachers
             link("#l-merit", "/pages/merit-list.html?" + q); link("#l-tab", "/pages/tabulation.html?" + q); link("#l-stat", "/pages/statistics.html?" + q);
-            link("#l-pdf", "/api/admin/reports/marksheets.pdf?" + q); link("#l-csv", "/api/admin/export/results.csv?" + q); link("#l-xlsx", "/api/admin/export/results.xlsx?" + q);
+            link("#l-pdf", "/api/admin/reports/marksheets.pdf?" + q); updateExportLinks();
             bulk.classList.remove("hidden");
         } else bulk.classList.add("hidden");
     }
@@ -138,7 +150,7 @@
         if (!isAdmin) App.$$("[data-admin]").forEach(function (e) { e.remove(); });
         await App.scopePicker(App.$("#scope"), function (s) { scope = s; load(); });
         App.$("#status").onchange = load;
-        App.$("#search").oninput = function () { clearTimeout(timer); timer = setTimeout(function () { page = 1; draw(); }, 200); };
+        App.$("#search").oninput = function () { clearTimeout(timer); timer = setTimeout(function () { page = 1; draw(); updateExportLinks(); }, 200); };
         App.$("#prev").onclick = function () { page--; draw(); };
         App.$("#next").onclick = function () { page++; draw(); };
         App.$("#pub-all") && (App.$("#pub-all").onclick = function () { bulkPublish("publish"); });
