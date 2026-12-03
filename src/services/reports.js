@@ -72,7 +72,7 @@ async function getExamReport(filters) {
     );
 
     const studentRows = await db.all(
-        `SELECT id, name, roll, registration, group_name, status, final_gpa, final_grade, result_status
+        `SELECT id, name, roll, registration, guardian_phone, group_name, status, final_gpa, final_grade, result_status
          FROM students
          WHERE class_name = ? AND exam_name = ? AND exam_year = ?`,
         [className, examName, examYear]
