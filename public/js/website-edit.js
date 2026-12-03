@@ -23,30 +23,41 @@ const fields = {
 };
 const resourceNames={pages:"Institution Page",notices:"Notice",staff:"Staff Information",gallery:"Gallery Image",routines:"Routine / Exam Schedule",downloads:"Study Material",menu:"Menu Link"};
 const uploadTargets={attachment_file:"attachment_url",photo_file:"photo_url",image_file:"image_url",document_file:"file_url"};
+const sectionFor={pages:"pages",notices:"notices",staff:"staff",gallery:"gallery",routines:"routines",downloads:"downloads",menu:"menu-links"};
 const params=new URLSearchParams(location.search);
 const resource=params.get("type"), id=params.get("id");
 const form=$("#editForm"), fieldsHost=$("#editFields"), msg=$("#editMsg");
+const sectionUrl=()=>"/pages/website-section.html?section="+encodeURIComponent(sectionFor[resource]||"settings");
+function valueFor(item,field){
+  if(item[field]!==undefined&&item[field]!==null)return item[field];
+  // Older notice records/imports may use these equivalent names.
+  if(resource==="notices"){
+    const aliases={body:["details","description","notice_details","message"],body_en:["details_en","description_en","notice_details_en","message_en"]};
+    for(const alias of aliases[field]||[])if(item[alias]!==undefined&&item[alias]!==null)return item[alias];
+  }
+  return "";
+}
 function addField(field,label,type,value){
- const wrap=document.createElement("label"); wrap.className="label";
- const text=document.createTextNode(label); wrap.append(text);
+ const wrap=document.createElement("label");wrap.className="label";
+ wrap.append(document.createTextNode(label));
  let input;
- if(type==="textarea"){input=document.createElement("textarea");input.rows=5;input.className="input mt-1 min-h-24 normal-case tracking-normal";}
- else if(type==="boolean"){input=document.createElement("select");input.className="input mt-1";for(const [v,t] of [["true","Yes"],["false","No"]]){const o=document.createElement("option");o.value=v;o.textContent=t;input.append(o);}input.value=String(!!value);}
- else {input=document.createElement("input");input.type=type==="file"?"file":type==="number"?"number":"text";input.className="input mt-1 normal-case tracking-normal";if(type==="file")input.accept=field==="attachment_file"?".pdf,image/*":field==="document_file"?".pdf,image/*":"image/*";else input.value=value??"";}
+ if(type==="textarea"){input=document.createElement("textarea");input.rows=6;input.className="input mt-1 min-h-24 normal-case tracking-normal";input.value=String(value??"");}
+ else if(type==="boolean"){input=document.createElement("select");input.className="input mt-1";for(const [v,t] of [["true","Yes"],["false","No"]]){const o=document.createElement("option");o.value=v;o.textContent=t;input.append(o);}input.value=String(value===true||value==="true"||value===1);}
+ else {input=document.createElement("input");input.type=type==="file"?"file":type==="number"?"number":"text";input.className="input mt-1 normal-case tracking-normal";if(type==="file")input.accept=field==="attachment_file"||field==="document_file"?".pdf,image/*":"image/*";else input.value=String(value??"");}
  input.name=field;wrap.append(input);fieldsHost.append(wrap);
  if(type==="file"){const hint=document.createElement("p");hint.className="text-xs text-slate-500";hint.textContent="Optional. Leave empty to keep the existing file.";wrap.append(hint);}
 }
 async function load(){
- if(!fields[resource]||!id) throw new Error("Invalid edit link. Please return to Website Management and click Edit again.");
+ if(!fields[resource]||!id)throw new Error("Invalid edit link. Please return to Website Management and click Edit again.");
  $("#editTitle").textContent="Edit "+(resourceNames[resource]||"Information");
- $("#cancelEdit").href="/pages/website.html#"+(resource==="menu"?"menu-links":resource);
+ $("#cancelEdit").href=sectionUrl();
  const result=await api("/api/admin/website/"+resource);
- const item=(result.items||[]).find(row=>String(row.id)===id);
- if(!item) throw new Error("The selected record could not be found.");
- for(const [field,label,type] of fields[resource]) addField(field,label,type,item[field]);
+ const item=(result.items||[]).find(row=>String(row.id)===String(id));
+ if(!item)throw new Error("The selected record could not be found.");
+ for(const [field,label,type] of fields[resource])addField(field,label,type,valueFor(item,field));
 }
 form.addEventListener("submit",async event=>{
- event.preventDefault();const button=$("#saveEdit");button.disabled=true;msg.textContent="Saving...";
+ event.preventDefault();const button=$("#saveEdit");button.disabled=true;msg.textContent="Saving changes...";
  try{
   const data={};
   for(const [field,,type] of fields[resource]){
@@ -57,9 +68,8 @@ form.addEventListener("submit",async event=>{
    else data[field]=input.value;
   }
   await api("/api/admin/website/"+resource+"/"+encodeURIComponent(id),{method:"PUT",body:JSON.stringify(data)});
-  msg.textContent="Information updated successfully.";
-  button.textContent="Updated";
-  setTimeout(()=>location.href="/pages/website.html#"+(resource==="menu"?"menu-links":resource),700);
+  msg.textContent="Information updated successfully.";button.textContent="Updated";
+  setTimeout(()=>location.href=sectionUrl(),700);
  }catch(error){msg.textContent=error.message;button.disabled=false;}
 });
 App.shell("website").then(user=>{if(user)load().catch(error=>{msg.textContent=error.message;});});
