@@ -62,14 +62,20 @@ router.get("/reports/tabulation", async (req, res) => {
 // so the existing staff login middleware protects the document.
 router.get("/reports/marksheets.pdf", async (req, res) => {
     const scope = readScope(req.query);
-    const students = await db.all(
+    // Use the same calculated position order as the Merit List / All Results report.
+    // This keeps the combined PDF in rank order rather than roll-number order.
+    const report = await getExamReport(scope);
+    const studentRows = await db.all(
         `SELECT id, name, roll, registration, class_name, group_name, exam_name,
                 exam_year, institute_name, eiin, status
          FROM students
-         WHERE class_name = ? AND exam_name = ? AND exam_year = ?
-         ORDER BY roll ASC, id ASC`,
+         WHERE class_name = ? AND exam_name = ? AND exam_year = ?`,
         [scope.class_name, scope.exam_name, scope.exam_year]
     );
+    const studentById = new Map(studentRows.map((student) => [Number(student.id), student]));
+    const students = report.students
+        .map((rankedStudent) => studentById.get(Number(rankedStudent.id)))
+        .filter(Boolean);
 
     if (students.length === 0) {
         throw httpError(404, "No students were found for the selected class, exam and year.");
