@@ -1,257 +1,43 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Website Management</title>
-    <link rel="icon" href="/6716-removebg-preview.png?v=3">
-    <link rel="stylesheet" href="/css/app.css?v=website-management-principal-photo-20261124">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website Management</title><link rel="icon" href="/6716-removebg-preview.png?v=3">
+<link rel="stylesheet" href="/css/app.css?v=website-management-dashboard-20261203">
 </head>
 <body>
 <main id="main" data-title="Website Management" class="hidden space-y-6">
-    <section class="rounded-2xl bg-gradient-to-r from-brand-800 to-brand-600 p-6 text-white shadow-soft sm:p-8">
-        <div class="flex flex-wrap items-center justify-between gap-5">
-            <div class="max-w-2xl">
-                <p class="text-xs font-bold uppercase tracking-[.18em] text-brand-100">Institution Administration</p>
-                <h2 class="mt-2 text-2xl font-bold text-white sm:text-3xl">Website Management</h2>
-                <p class="mt-2 text-sm leading-6 text-brand-100">Choose a section below to manage website information and content.</p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-                <a href="/" target="_blank" class="btn border border-white/30 bg-white/10 text-white hover:bg-white/20">View Website</a>
-                <a href="/pages/admin.html" class="btn bg-white text-brand-800 hover:bg-brand-50">Results Dashboard</a>
-            </div>
-        </div>
-    </section>
-
-    <nav aria-label="Website management sections" class="grid grid-cols-2 gap-3 rounded-2xl bg-white p-4 shadow-soft ring-1 ring-slate-200/70 sm:grid-cols-3 lg:grid-cols-4">
-        <button type="button" class="btn-primary" data-section-button="settings">Institution Details</button>
-        <button type="button" class="btn-secondary" data-section-button="menu-links">Three-Line Menu</button>
-        <button type="button" class="btn-secondary" data-section-button="pages">Pages</button>
-        <button type="button" class="btn-secondary" data-section-button="notices">Notices</button>
-        <button type="button" class="btn-secondary" data-section-button="staff">Staff</button>
-        <button type="button" class="btn-secondary" data-section-button="gallery">Gallery</button>
-        <button type="button" class="btn-secondary" data-section-button="routines">Routines</button>
-        <button type="button" class="btn-secondary" data-section-button="downloads">Study Materials</button>
-    </nav>
-
-    <section id="settings" class="card scroll-mt-20 space-y-5">
-        <div>
-            <h2 class="card-title mb-1">Institution Details & Homepage</h2>
-            <p class="text-sm text-slate-500">Published হোমPagesে দেখানোর পরিচিতি, যোগাযোগ ও Photo সম্পাদনা করুন।</p>
-        </div>
-        <form id="settingsForm" class="space-y-5">
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <label class="label">Institution Name (Bangla)<input class="input mt-1 normal-case tracking-normal" name="school_name"></label>
-                <label class="label">Institution Name (English)<input class="input mt-1 normal-case tracking-normal" name="school_name_en"></label>
-                <label class="label">Tagline (Bangla)<input class="input mt-1 normal-case tracking-normal" name="tagline"></label>
-                <label class="label">Tagline (English)<input class="input mt-1 normal-case tracking-normal" name="tagline_en"></label>
-                <label class="label">Phone<input class="input mt-1 normal-case tracking-normal" name="phone"></label>
-                <label class="label">Email<input class="input mt-1 normal-case tracking-normal" name="email"></label>
-                <label class="label">Address<input class="input mt-1 normal-case tracking-normal" name="address"></label>
-                <label class="label">EIIN<input class="input mt-1 normal-case tracking-normal" name="eiin"></label>
-                <label class="label">Facebook URL<input class="input mt-1 normal-case tracking-normal" name="facebook_url"></label>
-                <label class="label">YouTube URL<input class="input mt-1 normal-case tracking-normal" name="youtube_url"></label>
-                <label class="label">Logo Image<input class="input mt-1 normal-case tracking-normal" type="file" name="logo_file" accept="image/*"></label>
-                <label class="label">Hero Banner Image<input class="input mt-1 normal-case tracking-normal" type="file" name="hero_file" accept="image/*"></label>
-                <div class="rounded-xl border border-brand-100 bg-brand-50/40 p-4 space-y-3 sm:col-span-2 lg:col-span-3">
-                    <h3 class="font-bold text-slate-800">Online Admission Section</h3>
-                    <label class="label">Show Online Admission on Homepage
-                        <select class="input mt-1" name="admission_open"><option value="true">ON — Show admission section</option><option value="false">OFF — Hide admission section and pause applications</option></select>
-                    </label>
-                    <div class="grid gap-3 sm:grid-cols-2 items-end">
-                        <label class="label">Admission Section Photo (JPG, PNG, WEBP or GIF)
-                            <input class="input mt-1 normal-case tracking-normal" type="file" name="admission_section_image_file" accept="image/jpeg,image/png,image/webp,image/gif">
-                        </label>
-                        <div class="flex flex-wrap items-center gap-3">
-                            <img id="admissionSectionPhotoPreview" src="" alt="Admission section photo preview" class="hidden h-24 w-40 rounded-lg border border-slate-200 object-cover">
-                            <button type="button" id="removeAdmissionSectionPhoto" class="btn-danger btn-sm">Remove Photo</button>
-                        </div>
-                    </div>
-                    <input type="hidden" name="admission_section_image_url">
-                    <p class="text-xs text-slate-500">Turn admission ON only while applications are being accepted. The uploaded photo appears in the right-hand panel of the homepage.</p>
-                </div>
-                <div class="space-y-2"><label class="label">Head Teacher Photo (Nurul Islam)<input class="input mt-1 normal-case tracking-normal" type="file" name="principal_photo_file" accept="image/jpeg,image/png,image/webp"></label><p class="text-xs text-slate-500">Upload JPG, PNG or WEBP. This photo appears beside the Head Teacher’s name on the homepage.</p><img id="principalPhotoPreview" src="" alt="Current Head Teacher photo" class="hidden h-28 w-24 rounded-lg border border-slate-200 object-cover object-top shadow-sm"></div>
-                <input type="hidden" name="principal_photo_url">
-            </div>
-            <div class="grid gap-4 md:grid-cols-2">
-                <label class="label">About the Institution (Bangla)<textarea class="input mt-1 min-h-24 normal-case tracking-normal" name="about"></textarea></label>
-                <label class="label">About the Institution (English)<textarea class="input mt-1 min-h-24 normal-case tracking-normal" name="about_en"></textarea></label>
-                <label class="label">Principal Name (Bangla)<input class="input mt-1 normal-case tracking-normal" name="principal_name"></label>
-                <label class="label">Principal Name (English)<input class="input mt-1 normal-case tracking-normal" name="principal_name_en"></label>
-                <label class="label">Principal's Message (Bangla)<textarea class="input mt-1 min-h-24 normal-case tracking-normal" name="principal_message"></textarea></label>
-                <label class="label">Principal Message (English)<textarea class="input mt-1 min-h-24 normal-case tracking-normal" name="principal_message_en"></textarea></label>
-                <label class="label">Mission (Bangla)<textarea class="input mt-1 min-h-24 normal-case tracking-normal" name="mission"></textarea></label>
-                <label class="label">Mission (English)<textarea class="input mt-1 min-h-24 normal-case tracking-normal" name="mission_en"></textarea></label>
-                <label class="label">Vision (Bangla)<textarea class="input mt-1 min-h-24 normal-case tracking-normal" name="vision"></textarea></label>
-                <label class="label">Vision (English)<textarea class="input mt-1 min-h-24 normal-case tracking-normal" name="vision_en"></textarea></label>
-                <label class="label">History (Bangla)<textarea class="input mt-1 min-h-24 normal-case tracking-normal" name="history"></textarea></label>
-                <label class="label">History (English)<textarea class="input mt-1 min-h-24 normal-case tracking-normal" name="history_en"></textarea></label>
-                <label class="label">Facilities (Bangla)<textarea class="input mt-1 min-h-24 normal-case tracking-normal" name="facilities"></textarea></label>
-                <label class="label">Facilities (English)<textarea class="input mt-1 min-h-24 normal-case tracking-normal" name="facilities_en"></textarea></label>
-                <label class="label">Achievements (Bangla)<textarea class="input mt-1 min-h-24 normal-case tracking-normal" name="achievements"></textarea></label>
-                <label class="label">Achievements (English)<textarea class="input mt-1 min-h-24 normal-case tracking-normal" name="achievements_en"></textarea></label>
-            </div>
-            <section class="rounded-xl border border-brand-100 bg-brand-50/40 p-4 space-y-3">
-                <h3 class="font-bold text-slate-800">Admission Fee, Payment & Exam Information</h3>
-                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    <label class="label">Application Fee (BDT; 0 = Free)<input class="input mt-1" type="number" min="0" step="0.01" name="admission_fee" value="0"></label>
-                    <label class="label">bKash Number<input class="input mt-1" name="admission_bkash"></label>
-                    <label class="label">Nagad Number<input class="input mt-1" name="admission_nagad"></label>
-                    <label class="label">Rocket Number<input class="input mt-1" name="admission_rocket"></label>
-                    <label class="label">Exam Date<input class="input mt-1" type="date" name="admission_exam_date"></label>
-                    <label class="label">Exam Time<input class="input mt-1" name="admission_exam_time" placeholder="10:00 AM"></label>
-                    <label class="label">Exam Center<input class="input mt-1" name="admission_exam_center"></label>
-                    <label class="label">Enable Online Payment (true/false)<input class="input mt-1" name="admission_online_payment" value="true"></label>
-                    <label class="label">Enable In-Person School Payment (true/false)<input class="input mt-1" name="admission_school_payment" value="true"></label>
-                </div>
-                <label class="label">Payment Instructions<textarea class="input mt-1" name="admission_payment_note"></textarea></label>
-                <label class="label">Exam Instructions<textarea class="input mt-1" name="admission_exam_instructions"></textarea></label>
-                <p class="text-xs text-slate-500">The administrator will verify bKash/Nagad/Rocket Transaction IDs. No automatic payment gateway is connected.</p>
-            </section>
-            <div class="flex flex-wrap items-center gap-3">
-                <button type="submit" class="btn-primary">Save Information</button>
-                <span id="settingsMsg" class="text-sm text-slate-500" role="status"></span>
-            </div>
-        </form>
-    </section>
-
-    <section id="menu-links" class="hidden card scroll-mt-20 space-y-4">
-        <div>
-            <h2 class="card-title mb-1">Homepage Three-Line Menu (☰)</h2>
-            <p class="text-sm text-slate-500">Only the six main links stay fixed. Any links added here will appear inside the three-line menu.</p>
-        </div>
-        <form data-resource="menu" class="space-y-3">
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <label class="label">Menu Label (Bangla)<input class="input mt-1 normal-case tracking-normal" name="label" placeholder="e.g. Results" required></label>
-                <label class="label">Menu Label (English)<input class="input mt-1 normal-case tracking-normal" name="label_en"></label>
-                <label class="label">Link / URL<input class="input mt-1 normal-case tracking-normal" name="url" placeholder="/pages/result-search.html" required></label>
-                <label class="label">Display Order<input class="input mt-1 normal-case tracking-normal" name="sort_order" type="number" value="0"></label>
-            </div>
-            <div class="flex flex-wrap items-center gap-5">
-                <label class="flex items-center gap-2 text-sm text-slate-600"><input class="h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-brand-500" type="checkbox" name="open_new_tab">Open in New Tab</label>
-                <label class="flex items-center gap-2 text-sm text-slate-600"><input class="h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-brand-500" type="checkbox" name="active" checked>Active</label>
-                <button type="submit" class="btn-primary btn-sm">Add Menu Link</button>
-            </div>
-        </form>
-        <div id="list-menu"></div>
-    </section>
-
-    <section id="pages" class="hidden card scroll-mt-20 space-y-4">
-        <h2 class="card-title mb-0">Institution Pages</h2>
-        <form data-resource="pages" class="space-y-3">
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <label class="label">Slug<input class="input mt-1 normal-case tracking-normal" name="slug" placeholder="history" required></label>
-                <label class="label">Title (Bangla)<input class="input mt-1 normal-case tracking-normal" name="title" required></label>
-                <label class="label">Title (English)<input class="input mt-1 normal-case tracking-normal" name="title_en"></label>
-                <label class="label">Display Order<input class="input mt-1 normal-case tracking-normal" type="number" name="sort_order" value="0"></label>
-            </div>
-            <div class="grid gap-4 md:grid-cols-2">
-                <label class="label">Details (Bangla)<textarea class="input mt-1 min-h-24 normal-case tracking-normal" name="content" required></textarea></label>
-                <label class="label">Details (English)<textarea class="input mt-1 min-h-24 normal-case tracking-normal" name="content_en"></textarea></label>
-            </div>
-            <div class="flex flex-wrap items-center gap-5">
-                <label class="flex items-center gap-2 text-sm text-slate-600"><input class="h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-brand-500" type="checkbox" name="active" checked>Published</label>
-                <button type="submit" class="btn-primary btn-sm">Add Page</button>
-            </div>
-        </form>
-        <div id="list-pages"></div>
-    </section>
-
-    <section id="notices" class="hidden card scroll-mt-20 space-y-4">
-        <h2 class="card-title mb-0">Notice Board</h2>
-        <form data-resource="notices" class="space-y-3">
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <label class="label">Title (Bangla)<input class="input mt-1 normal-case tracking-normal" name="title" required></label>
-                <label class="label">Title (English)<input class="input mt-1 normal-case tracking-normal" name="title_en"></label>
-                <label class="label">Category<input class="input mt-1 normal-case tracking-normal" name="category" value="General"></label>
-                <label class="label">Category (English)<input class="input mt-1 normal-case tracking-normal" name="category_en"></label>
-                <label class="label">Upload Image / PDF<input class="input mt-1 normal-case tracking-normal" type="file" name="attachment_file" accept=".pdf,.jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif,application/pdf"></label>
-                <label class="label">Or External Link (Google Drive / Website URL)<input class="input mt-1 normal-case tracking-normal" type="url" name="attachment_url" placeholder="https://example.com/notice.pdf"></label>
-                <p class="sm:col-span-2 text-xs text-slate-500">Upload a JPG, PNG, WEBP or PDF file, or paste an HTTPS/HTTP link. If both are provided, the uploaded file will be used.</p>
-            </div>
-            <div class="grid gap-4 md:grid-cols-2">
-                <label class="label">Details (Bangla)<textarea class="input mt-1 min-h-24 normal-case tracking-normal" name="body"></textarea></label>
-                <label class="label">Details (English)<textarea class="input mt-1 min-h-24 normal-case tracking-normal" name="body_en"></textarea></label>
-            </div>
-            <div class="flex flex-wrap items-center gap-5">
-                <label class="flex items-center gap-2 text-sm text-slate-600"><input class="h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-brand-500" type="checkbox" name="published" checked>Publish</label>
-                <button type="submit" class="btn-primary btn-sm">Add Notice</button>
-            </div>
-        </form>
-        <div id="list-notices"></div>
-    </section>
-
-    <section id="staff" class="hidden card scroll-mt-20 space-y-4">
-        <h2 class="card-title mb-0">Faculty & Staff</h2>
-        <form data-resource="staff" class="space-y-3">
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <label class="label">Name (Bangla)<input class="input mt-1 normal-case tracking-normal" name="name" required></label>
-                <label class="label">Name (English)<input class="input mt-1 normal-case tracking-normal" name="name_en"></label>
-                <label class="label">Designation<input class="input mt-1 normal-case tracking-normal" name="designation" required></label>
-                <label class="label">Designation (English)<input class="input mt-1 normal-case tracking-normal" name="designation_en"></label>
-                <label class="label">Department<input class="input mt-1 normal-case tracking-normal" name="department"></label>
-                <label class="label">Department (English)<input class="input mt-1 normal-case tracking-normal" name="department_en"></label>
-                <label class="label">Phone<input class="input mt-1 normal-case tracking-normal" name="phone"></label>
-                <label class="label">Photo<input class="input mt-1 normal-case tracking-normal" type="file" name="photo_file" accept="image/*"></label>
-                <label class="label">Display Order<input class="input mt-1 normal-case tracking-normal" name="sort_order" type="number" value="0"></label>
-            </div>
-            <div class="flex flex-wrap items-center gap-5">
-                <label class="flex items-center gap-2 text-sm text-slate-600"><input class="h-4 w-4 rounded border-slate-300 text-brand-700 focus:ring-brand-500" type="checkbox" name="active" checked>Active</label>
-                <button type="submit" class="btn-primary btn-sm">Add Information</button>
-            </div>
-        </form>
-        <div id="list-staff"></div>
-    </section>
-
-    <section id="gallery" class="hidden card scroll-mt-20 space-y-4">
-        <h2 class="card-title mb-0">Photo Gallery</h2>
-        <form data-resource="gallery" class="space-y-3">
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <label class="label">Image Title (Bangla)<input class="input mt-1 normal-case tracking-normal" name="title" required></label>
-                <label class="label">Title (English)<input class="input mt-1 normal-case tracking-normal" name="title_en"></label>
-                <label class="label">Category<input class="input mt-1 normal-case tracking-normal" name="category"></label>
-                <label class="label">Category (English)<input class="input mt-1 normal-case tracking-normal" name="category_en"></label>
-                <label class="label">Photo<input class="input mt-1 normal-case tracking-normal" type="file" name="image_file" accept="image/*" required></label>
-            </div>
-            <button type="submit" class="btn-primary btn-sm">Add Image</button>
-        </form>
-        <div id="list-gallery"></div>
-    </section>
-
-    <section id="routines" class="hidden card scroll-mt-20 space-y-4">
-        <h2 class="card-title mb-0">Class Routine & Exam Schedule</h2>
-        <form data-resource="routines" class="space-y-3">
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <label class="label">Title (Bangla)<input class="input mt-1 normal-case tracking-normal" name="title" required></label>
-                <label class="label">Title (English)<input class="input mt-1 normal-case tracking-normal" name="title_en"></label>
-                <label class="label">Class<input class="input mt-1 normal-case tracking-normal" name="class_name"></label>
-                <label class="label">Class (English)<input class="input mt-1 normal-case tracking-normal" name="class_name_en"></label>
-                <label class="label">PDF/Photo<input class="input mt-1 normal-case tracking-normal" type="file" name="document_file" accept=".pdf,image/*" required></label>
-            </div>
-            <button type="submit" class="btn-primary btn-sm">Add File</button>
-        </form>
-        <div id="list-routines"></div>
-    </section>
-
-    <section id="downloads" class="hidden card scroll-mt-20 space-y-4">
-        <h2 class="card-title mb-0">Syllabus & Study Materials</h2>
-        <form data-resource="downloads" class="space-y-3">
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <label class="label">Title (Bangla)<input class="input mt-1 normal-case tracking-normal" name="title" required></label>
-                <label class="label">Title (English)<input class="input mt-1 normal-case tracking-normal" name="title_en"></label>
-                <label class="label">Category<input class="input mt-1 normal-case tracking-normal" name="category"></label>
-                <label class="label">Category (English)<input class="input mt-1 normal-case tracking-normal" name="category_en"></label>
-                <label class="label">File<input class="input mt-1 normal-case tracking-normal" type="file" name="document_file" accept=".pdf,image/*" required></label>
-            </div>
-            <button type="submit" class="btn-primary btn-sm">Add Download</button>
-        </form>
-        <div id="list-downloads"></div>
-    </section>
-
-
-    <p id="globalMsg" class="text-sm text-brand-700" role="status"></p>
+<section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-brand-900 to-brand-600 p-6 text-white shadow-soft sm:p-9">
+ <div class="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl"></div>
+ <div class="relative flex flex-wrap items-center justify-between gap-5">
+  <div><p class="text-xs font-bold uppercase tracking-[.2em] text-brand-100">Institution Administration</p>
+   <h1 class="mt-2 text-3xl font-extrabold sm:text-4xl">Website Management</h1>
+   <p class="mt-3 max-w-xl text-sm leading-6 text-brand-100">Select a management section to update your school website.</p>
+  </div>
+  <div class="flex flex-wrap gap-2"><a href="/" target="_blank" class="btn border border-white/30 bg-white/10 text-white hover:bg-white/20">View Website</a><a href="/pages/admin.html" class="btn bg-white text-brand-900 hover:bg-brand-50">Results Dashboard</a></div>
+ </div>
+</section>
+<section class="space-y-4">
+ <div><h2 class="text-xl font-bold text-slate-900">Management Sections</h2><p class="mt-1 text-sm text-slate-500">Open any section using the buttons below.</p></div>
+ <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+<a href="/pages/website-section.html?section=settings" class="group flex min-h-44 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+ <div class="flex items-start justify-between"><span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md"><i data-lucide="building-2" class="h-6 w-6"></i></span><span class="text-xl text-slate-300 transition group-hover:translate-x-1 group-hover:text-brand-600">→</span></div>
+ <h3 class="mt-5 text-lg font-bold text-slate-900 group-hover:text-brand-700">Institution Details</h3><p class="mt-1 text-sm leading-5 text-slate-500">School identity, homepage and admission settings</p></a><a href="/pages/website-section.html?section=menu-links" class="group flex min-h-44 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+ <div class="flex items-start justify-between"><span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-purple-600 text-white shadow-md"><i data-lucide="menu" class="h-6 w-6"></i></span><span class="text-xl text-slate-300 transition group-hover:translate-x-1 group-hover:text-brand-600">→</span></div>
+ <h3 class="mt-5 text-lg font-bold text-slate-900 group-hover:text-brand-700">Three-Line Menu</h3><p class="mt-1 text-sm leading-5 text-slate-500">Manage navigation links</p></a><a href="/pages/website-section.html?section=pages" class="group flex min-h-44 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+ <div class="flex items-start justify-between"><span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-600 to-blue-600 text-white shadow-md"><i data-lucide="file-text" class="h-6 w-6"></i></span><span class="text-xl text-slate-300 transition group-hover:translate-x-1 group-hover:text-brand-600">→</span></div>
+ <h3 class="mt-5 text-lg font-bold text-slate-900 group-hover:text-brand-700">Pages</h3><p class="mt-1 text-sm leading-5 text-slate-500">Create and update website pages</p></a><a href="/pages/website-section.html?section=notices" class="group flex min-h-44 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+ <div class="flex items-start justify-between"><span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-md"><i data-lucide="megaphone" class="h-6 w-6"></i></span><span class="text-xl text-slate-300 transition group-hover:translate-x-1 group-hover:text-brand-600">→</span></div>
+ <h3 class="mt-5 text-lg font-bold text-slate-900 group-hover:text-brand-700">Notices</h3><p class="mt-1 text-sm leading-5 text-slate-500">Publish notices and attachments</p></a><a href="/pages/website-section.html?section=staff" class="group flex min-h-44 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+ <div class="flex items-start justify-between"><span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white shadow-md"><i data-lucide="users" class="h-6 w-6"></i></span><span class="text-xl text-slate-300 transition group-hover:translate-x-1 group-hover:text-brand-600">→</span></div>
+ <h3 class="mt-5 text-lg font-bold text-slate-900 group-hover:text-brand-700">Staff</h3><p class="mt-1 text-sm leading-5 text-slate-500">Manage teachers and staff profiles</p></a><a href="/pages/website-section.html?section=gallery" class="group flex min-h-44 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+ <div class="flex items-start justify-between"><span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-pink-600 to-rose-600 text-white shadow-md"><i data-lucide="images" class="h-6 w-6"></i></span><span class="text-xl text-slate-300 transition group-hover:translate-x-1 group-hover:text-brand-600">→</span></div>
+ <h3 class="mt-5 text-lg font-bold text-slate-900 group-hover:text-brand-700">Gallery</h3><p class="mt-1 text-sm leading-5 text-slate-500">Manage school photos and albums</p></a><a href="/pages/website-section.html?section=routines" class="group flex min-h-44 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+ <div class="flex items-start justify-between"><span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-sky-600 to-cyan-600 text-white shadow-md"><i data-lucide="calendar-days" class="h-6 w-6"></i></span><span class="text-xl text-slate-300 transition group-hover:translate-x-1 group-hover:text-brand-600">→</span></div>
+ <h3 class="mt-5 text-lg font-bold text-slate-900 group-hover:text-brand-700">Routines</h3><p class="mt-1 text-sm leading-5 text-slate-500">Upload class and exam routines</p></a><a href="/pages/website-section.html?section=downloads" class="group flex min-h-44 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+ <div class="flex items-start justify-between"><span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-600 to-purple-600 text-white shadow-md"><i data-lucide="book-open" class="h-6 w-6"></i></span><span class="text-xl text-slate-300 transition group-hover:translate-x-1 group-hover:text-brand-600">→</span></div>
+ <h3 class="mt-5 text-lg font-bold text-slate-900 group-hover:text-brand-700">Study Materials</h3><p class="mt-1 text-sm leading-5 text-slate-500">Manage syllabus and learning files</p></a></div></section>
 </main>
-<script src="/js/app.js?v=website-admin-principal-photo-20261124"></script>
-<script src="/js/website.js?v=20261203-unified-edit"></script>
-</body>
-</html>
+<script src="/js/app.js?v=website-management-dashboard-20261203"></script>
+<script>App.shell("website");</script>
+</body></html>
