@@ -36,21 +36,44 @@ const definitions = {
     menu: ["label", "url"]
 };
 
+// Every editable field is included so one Edit action can update both Bangla
+// and English text, links, files, ordering and publication settings.
+const editableFields = {
+    pages: ["slug", "title", "title_en", "content", "content_en", "active", "sort_order"],
+    notices: ["title", "title_en", "category", "category_en", "body", "body_en", "attachment_url", "published"],
+    staff: ["name", "name_en", "designation", "designation_en", "department", "department_en", "phone", "photo_url", "sort_order", "active"],
+    gallery: ["title", "title_en", "image_url", "category", "category_en", "sort_order"],
+    routines: ["title", "title_en", "class_name", "class_name_en", "file_url"],
+    downloads: ["title", "title_en", "category", "category_en", "file_url"],
+    menu: ["label", "label_en", "url", "sort_order", "open_new_tab", "active"]
+};
+
+const fieldLabels = {
+    slug: "Page Slug", title: "Title (Bangla)", title_en: "Title (English)",
+    content: "Details (Bangla)", content_en: "Details (English)",
+    active: "Active (true/false)", sort_order: "Display Order",
+    category: "Category (Bangla)", category_en: "Category (English)",
+    body: "Details (Bangla)", body_en: "Details (English)",
+    attachment_url: "Attachment URL (image/PDF)", published: "Published (true/false)",
+    name: "Name (Bangla)", name_en: "Name (English)",
+    designation: "Designation (Bangla)", designation_en: "Designation (English)",
+    department: "Department (Bangla)", department_en: "Department (English)",
+    phone: "Phone", photo_url: "Photo URL", image_url: "Image URL",
+    class_name: "Class (Bangla)", class_name_en: "Class (English)", file_url: "File URL",
+    label: "Menu Label (Bangla)", label_en: "Menu Label (English)",
+    url: "Link / URL", open_new_tab: "Open in New Tab (true/false)"
+};
+
 function renderItems(key, items) {
     const list = $("#list-" + key);
     list.innerHTML = items.map((item) => {
         const title = item.title || item.name || item.slug || item.label;
         const detail = item.designation || item.category || item.class_name || item.body ||
             item.content || item.file_url || item.url || (key === "notices" ? item.attachment_url : "") || "";
-        const menuEdit = key === "menu"
-            ? '<button class="btn-secondary btn-sm" data-edit="menu" data-id="' + esc(item.id) +
-              '" data-label="' + esc(item.label) + '" data-url="' + esc(item.url) + '">Edit</button>'
-            : "";
         return '<article class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 py-3">' +
             '<div class="min-w-0"><b class="text-sm text-slate-900">' + esc(title) + '</b><p class="mt-1 break-words text-xs text-slate-500">' +
             esc(detail) + "</p></div><div class=\"flex flex-wrap gap-2\">" +
-            '<button class="btn-secondary btn-sm" data-edit-en="' + key + '" data-id="' + esc(item.id) + '">English Edit</button>' +
-            menuEdit +
+            '<button class="btn-secondary btn-sm" data-edit="' + key + '" data-id="' + esc(item.id) + '">Edit</button>' +
             '<button class="btn-danger btn-sm" data-delete="' + key + '" data-id="' + esc(item.id) + '">Delete</button></div></article>';
     }).join("") || '<p class="py-4 text-sm text-slate-400">No information available.</p>';
 }
@@ -212,53 +235,38 @@ document.querySelectorAll("form[data-resource]").forEach((form) => {
 });
 
 document.addEventListener("click", async (event) => {
-    const englishEdit = event.target.closest("[data-edit-en]");
-    if (englishEdit) {
-        const key = englishEdit.dataset.editEn;
-        const fields = {
-            pages: ["title_en", "content_en"],
-            notices: ["title_en", "category_en", "body_en"],
-            staff: ["name_en", "designation_en", "department_en"],
-            gallery: ["title_en", "category_en"],
-            routines: ["title_en", "class_name_en"],
-            downloads: ["title_en", "category_en"],
-            menu: ["label_en"]
-        }[key] || [];
+    const editButton = event.target.closest("[data-edit]");
+    if (editButton) {
+        const key = editButton.dataset.edit;
         try {
             const list = await api("/api/admin/website/" + key);
-            const item = (list.items || []).find((row) => String(row.id) === englishEdit.dataset.id);
+            const item = (list.items || []).find((row) => String(row.id) === editButton.dataset.id);
             if (!item) throw new Error("Record not found");
+
             const data = {};
-            for (const field of fields) {
-                const value = prompt("English: " + field, item[field] || "");
+            for (const field of (editableFields[key] || [])) {
+                const current = item[field];
+                const label = fieldLabels[field] || field;
+                const initial = typeof current === "boolean" ? String(current) : (current ?? "");
+                const value = prompt(label + "\\n(Leave blank to clear this field.)", initial);
                 if (value === null) return;
-                data[field] = value;
+                if (typeof current === "boolean") {
+                    const normalized = value.trim().toLowerCase();
+                    data[field] = ["true", "1", "yes", "on"].includes(normalized);
+                } else if (field === "sort_order") {
+                    data[field] = value.trim() === "" ? 0 : Number(value);
+                    if (!Number.isFinite(data[field])) throw new Error("Display Order must be a valid number.");
+                } else {
+                    data[field] = value;
+                }
             }
-            await api("/api/admin/website/" + key + "/" + englishEdit.dataset.id, {
+
+            await api("/api/admin/website/" + key + "/" + editButton.dataset.id, {
                 method: "PUT",
                 body: JSON.stringify(data)
             });
             await refresh();
-            $("#globalMsg").textContent = "English content updated.";
-        } catch (error) {
-            alert(error.message);
-        }
-        return;
-    }
-
-    const menuEdit = event.target.closest('[data-edit="menu"]');
-    if (menuEdit) {
-        const label = prompt("Menu Label", menuEdit.dataset.label);
-        if (label === null) return;
-        const url = prompt("Link / URL", menuEdit.dataset.url);
-        if (url === null) return;
-        try {
-            await api("/api/admin/website/menu/" + menuEdit.dataset.id, {
-                method: "PUT",
-                body: JSON.stringify({ label, url })
-            });
-            await refresh();
-            $("#globalMsg").textContent = "Menu link updated successfully.";
+            $("#globalMsg").textContent = "Information updated successfully.";
         } catch (error) {
             alert(error.message);
         }
