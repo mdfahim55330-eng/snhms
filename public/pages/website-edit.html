@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit Website Information</title>
+<link rel="icon" href="/6716-removebg-preview.png?v=3">
+<link rel="stylesheet" href="/css/app.css?v=website-management-edit-page">
+</head>
+<body>
+<main id="main" data-title="Edit Website Information" class="hidden space-y-6">
+  <section class="rounded-2xl bg-gradient-to-r from-brand-800 to-brand-600 p-6 text-white shadow-soft">
+    <p class="text-xs font-bold uppercase tracking-[.18em] text-brand-100">Website Management</p>
+    <h1 class="mt-2 text-2xl font-bold sm:text-3xl">Edit Information</h1>
+    <p class="mt-2 text-sm text-brand-100">Update the information below and save your changes.</p>
+  </section>
+  <section class="card space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div><h2 id="editTitle" class="card-title mb-1">Edit Record</h2><p class="text-sm text-slate-500">The saved information is loaded into this form.</p></div>
+      <a id="cancelEdit" href="/pages/website.html" class="btn-secondary">Back to Website Management</a>
+    </div>
+    <form id="editForm" class="space-y-5">
+      <div id="editFields" class="grid gap-4 md:grid-cols-2"></div>
+      <div class="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
+        <button id="saveEdit" type="submit" class="btn-primary">Update Information</button>
+        <a href="/pages/website.html" class="btn-secondary">Cancel</a>
+        <span id="editMsg" class="text-sm text-slate-500" role="status"></span>
+      </div>
+    </form>
+  </section>
+</main>
+<script src="/js/app.js?v=website-admin-principal-photo-20261124"></script>
+<script src="/js/website-edit.js?v=20261203-edit-page"></script>
+</body>
+</html>
