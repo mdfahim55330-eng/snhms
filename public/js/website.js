@@ -73,8 +73,8 @@ function renderItems(key, items) {
         return '<article class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 py-3">' +
             '<div class="min-w-0"><b class="text-sm text-slate-900">' + esc(title) + '</b><p class="mt-1 break-words text-xs text-slate-500">' +
             esc(detail) + "</p></div><div class=\"flex flex-wrap gap-2\">" +
-            '<button class="btn-secondary btn-sm" data-edit="' + key + '" data-id="' + esc(item.id) + '">Edit</button>' +
-            '<button class="btn-danger btn-sm" data-delete="' + key + '" data-id="' + esc(item.id) + '">Delete</button></div></article>';
+            '<button type="button" class="wm-action-btn wm-edit-btn" title="Edit this item" aria-label="Edit this item" data-edit="' + key + '" data-id="' + esc(item.id) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg><span>Edit</span></button>' +
+            '<button type="button" class="wm-action-btn wm-delete-btn" title="Delete this item" aria-label="Delete this item" data-delete="' + key + '" data-id="' + esc(item.id) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg><span>Delete</span></button></div></article>';
     }).join("") || '<p class="py-4 text-sm text-slate-400">No information available.</p>';
 }
 
