@@ -199,38 +199,8 @@ document.addEventListener("click", async (event) => {
     const editButton = event.target.closest("[data-edit]");
     if (editButton) {
         const key = editButton.dataset.edit;
-        try {
-            const list = await api("/api/admin/website/" + key);
-            const item = (list.items || []).find((row) => String(row.id) === editButton.dataset.id);
-            if (!item) throw new Error("Record not found");
-
-            const data = {};
-            for (const field of (editableFields[key] || [])) {
-                const current = item[field];
-                const label = fieldLabels[field] || field;
-                const initial = typeof current === "boolean" ? String(current) : (current ?? "");
-                const value = prompt(label + "\\n(Leave blank to clear this field.)", initial);
-                if (value === null) return;
-                if (typeof current === "boolean") {
-                    const normalized = value.trim().toLowerCase();
-                    data[field] = ["true", "1", "yes", "on"].includes(normalized);
-                } else if (field === "sort_order") {
-                    data[field] = value.trim() === "" ? 0 : Number(value);
-                    if (!Number.isFinite(data[field])) throw new Error("Display Order must be a valid number.");
-                } else {
-                    data[field] = value;
-                }
-            }
-
-            await api("/api/admin/website/" + key + "/" + editButton.dataset.id, {
-                method: "PUT",
-                body: JSON.stringify(data)
-            });
-            await refresh();
-            $("#globalMsg").textContent = "Information updated successfully.";
-        } catch (error) {
-            alert(error.message);
-        }
+        const id = editButton.dataset.id;
+        window.location.href = "/pages/website-edit.html?type=" + encodeURIComponent(key) + "&id=" + encodeURIComponent(id);
         return;
     }
 
