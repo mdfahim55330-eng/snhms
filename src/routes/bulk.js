@@ -122,17 +122,17 @@ router.post("/bulk-import", upload.single("excelFile"), async (req, res) => {
         }
         for (const item of good) {
             const { processed, final } = gradeSubjects(subjectsById, item.marks);
-            const student = { name: item.name, roll: item.roll, registration: item.registration, group_name: item.group_name };
+            const student = { name: item.name, roll: item.roll, registration: item.registration, guardian_phone: item.guardian_phone, group_name: item.group_name };
 
             if (item.state === "update") {
                 await client.query(
                     `UPDATE students
-                     SET name = $1, registration = $2, group_name = $3,
-                         final_gpa = $4, final_grade = $5, result_status = $6,
-                         status = CASE WHEN $7 THEN 'published' ELSE status END,
+                     SET name = $1, registration = $2, guardian_phone = $3, group_name = $4,
+                         final_gpa = $5, final_grade = $6, result_status = $7,
+                         status = CASE WHEN $8 THEN 'published' ELSE status END,
                          updated_at = now()
-                     WHERE id = $8`,
-                    [student.name, student.registration, student.group_name,
+                     WHERE id = $9`,
+                    [student.name, student.registration, student.guardian_phone, student.group_name,
                      final.gpa, final.grade, final.status, publish, item.existing_id]
                 );
                 await replaceResults(client, item.existing_id, processed);
