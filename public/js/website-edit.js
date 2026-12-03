@@ -29,13 +29,13 @@ const resource=params.get("type"), id=params.get("id");
 const form=$("#editForm"), fieldsHost=$("#editFields"), msg=$("#editMsg");
 const sectionUrl=()=>"/pages/website-section.html?section="+encodeURIComponent(sectionFor[resource]||"settings");
 function valueFor(item,field){
-  if(item[field]!==undefined&&item[field]!==null)return item[field];
-  // Older notice records/imports may use these equivalent names.
+  if(item[field]!==undefined&&item[field]!==null&&String(item[field]).trim()!=="")return item[field];
+  // Support older notice records that used alternate names for the details fields.
   if(resource==="notices"){
-    const aliases={body:["details","description","notice_details","message"],body_en:["details_en","description_en","notice_details_en","message_en"]};
-    for(const alias of aliases[field]||[])if(item[alias]!==undefined&&item[alias]!==null)return item[alias];
+    const aliases={body:["details","details_bn","description","description_bn","notice_details","message","content"],body_en:["details_en","description_en","notice_details_en","message_en","content_en"]};
+    for(const alias of aliases[field]||[])if(item[alias]!==undefined&&item[alias]!==null&&String(item[alias]).trim()!=="")return item[alias];
   }
-  return "";
+  return item[field]??"";
 }
 function addField(field,label,type,value){
  const wrap=document.createElement("label");wrap.className="label";
