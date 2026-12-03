@@ -3,41 +3,58 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Website Management</title><link rel="icon" href="/6716-removebg-preview.png?v=3">
-<link rel="stylesheet" href="/css/app.css?v=website-management-dashboard-20261203">
+<link rel="stylesheet" href="/css/app.css?v=website-management-premium-20261203">
+<style>
+.wm-page{max-width:1180px;margin:0 auto;padding:10px 0 34px}
+.wm-hero{position:relative;overflow:hidden;border-radius:28px;padding:34px;color:#fff;background:radial-gradient(circle at 88% 12%,rgba(125,211,252,.28),transparent 27%),linear-gradient(120deg,#101d43 0%,#183b83 52%,#2563eb 100%);box-shadow:0 20px 55px rgba(30,64,175,.18)}
+.wm-hero:after{content:"";position:absolute;width:280px;height:280px;border:1px solid rgba(255,255,255,.13);border-radius:50%;right:-90px;bottom:-180px;box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025)}
+.wm-eyebrow{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#bfdbfe}
+.wm-title{font-size:clamp(27px,4vw,39px);font-weight:800;letter-spacing:-.035em;line-height:1.15;margin:10px 0}
+.wm-subtitle{max-width:560px;color:#dbeafe;font-size:14px;line-height:1.75}
+.wm-top-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.wm-top-link{display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border:1px solid rgba(255,255,255,.28);border-radius:12px;background:rgba(255,255,255,.1);color:white;font-size:13px;font-weight:700;text-decoration:none;transition:.2s}
+.wm-top-link:hover{background:rgba(255,255,255,.2);transform:translateY(-1px)}
+.wm-section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:28px 2px 15px}
+.wm-section-head h2{font-size:20px;font-weight:800;color:#14213d;letter-spacing:-.02em}
+.wm-section-head p{font-size:13px;color:#718096;margin-top:4px}
+.wm-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.wm-card{--accent:#2563eb;--tint:#eff6ff;position:relative;display:flex;min-height:194px;flex-direction:column;padding:20px;border:1px solid #e5eaf2;border-radius:21px;background:linear-gradient(150deg,#fff,#fbfdff);box-shadow:0 5px 18px rgba(15,23,42,.045);text-decoration:none;transition:transform .22s,border-color .22s,box-shadow .22s;overflow:hidden}
+.wm-card:before{content:"";position:absolute;left:0;top:0;width:100%;height:3px;background:var(--accent);opacity:.85}
+.wm-card:hover{transform:translateY(-5px);border-color:color-mix(in srgb,var(--accent) 38%,white);box-shadow:0 16px 35px rgba(15,23,42,.1)}
+.wm-card:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 35%,white);outline-offset:3px}
+.wm-card-top{display:flex;align-items:center;justify-content:space-between}
+.wm-icon{display:grid;place-items:center;width:49px;height:49px;border-radius:15px;background:var(--tint);color:var(--accent);font-size:23px}
+.wm-arrow{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f1f5f9;color:#94a3b8;font-size:18px;transition:.2s}
+.wm-card:hover .wm-arrow{background:var(--tint);color:var(--accent);transform:translateX(3px)}
+.wm-card h3{margin-top:19px;color:#17233d;font-size:16px;font-weight:800}
+.wm-card p{margin-top:5px;color:#718096;font-size:12.5px;line-height:1.6}
+.wm-card-foot{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:14px;color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.04em}
+@media(max-width:900px){.wm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.wm-page{padding-top:0}.wm-hero{padding:25px 21px;border-radius:22px}.wm-grid{gap:11px}.wm-card{min-height:178px;padding:15px;border-radius:17px}.wm-icon{width:43px;height:43px}.wm-card h3{font-size:14px}.wm-card p{font-size:11.5px}.wm-section-head{align-items:start;flex-direction:column}}
+</style>
 </head>
 <body>
-<main id="main" data-title="Website Management" class="hidden space-y-6">
-<section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-brand-900 to-brand-600 p-6 text-white shadow-soft sm:p-9">
- <div class="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl"></div>
- <div class="relative flex flex-wrap items-center justify-between gap-5">
-  <div><p class="text-xs font-bold uppercase tracking-[.2em] text-brand-100">Institution Administration</p>
-   <h1 class="mt-2 text-3xl font-extrabold sm:text-4xl">Website Management</h1>
-   <p class="mt-3 max-w-xl text-sm leading-6 text-brand-100">Select a management section to update your school website.</p>
-  </div>
-  <div class="flex flex-wrap gap-2"><a href="/" target="_blank" class="btn border border-white/30 bg-white/10 text-white hover:bg-white/20">View Website</a><a href="/pages/admin.html" class="btn bg-white text-brand-900 hover:bg-brand-50">Results Dashboard</a></div>
- </div>
+<main id="main" data-title="Website Management" class="hidden">
+<div class="wm-page">
+<section class="wm-hero">
+ <div class="wm-eyebrow">Institution Administration</div>
+ <h1 class="wm-title">Website Management</h1>
+ <p class="wm-subtitle">Manage every part of your school website from one place. Choose a section below to add, edit or publish information.</p>
+ <div class="wm-top-actions"><a class="wm-top-link" href="/" target="_blank" rel="noopener">↗ <span>View Website</span></a><a class="wm-top-link" href="/pages/admin.html">▦ <span>Admin Dashboard</span></a></div>
 </section>
-<section class="space-y-4">
- <div><h2 class="text-xl font-bold text-slate-900">Management Sections</h2><p class="mt-1 text-sm text-slate-500">Open any section using the buttons below.</p></div>
- <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-<a href="/pages/website-section.html?section=settings" class="group flex min-h-44 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
- <div class="flex items-start justify-between"><span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md"><i data-lucide="building-2" class="h-6 w-6"></i></span><span class="text-xl text-slate-300 transition group-hover:translate-x-1 group-hover:text-brand-600">→</span></div>
- <h3 class="mt-5 text-lg font-bold text-slate-900 group-hover:text-brand-700">Institution Details</h3><p class="mt-1 text-sm leading-5 text-slate-500">School identity, homepage and admission settings</p></a><a href="/pages/website-section.html?section=menu-links" class="group flex min-h-44 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
- <div class="flex items-start justify-between"><span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-purple-600 text-white shadow-md"><i data-lucide="menu" class="h-6 w-6"></i></span><span class="text-xl text-slate-300 transition group-hover:translate-x-1 group-hover:text-brand-600">→</span></div>
- <h3 class="mt-5 text-lg font-bold text-slate-900 group-hover:text-brand-700">Three-Line Menu</h3><p class="mt-1 text-sm leading-5 text-slate-500">Manage navigation links</p></a><a href="/pages/website-section.html?section=pages" class="group flex min-h-44 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
- <div class="flex items-start justify-between"><span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-600 to-blue-600 text-white shadow-md"><i data-lucide="file-text" class="h-6 w-6"></i></span><span class="text-xl text-slate-300 transition group-hover:translate-x-1 group-hover:text-brand-600">→</span></div>
- <h3 class="mt-5 text-lg font-bold text-slate-900 group-hover:text-brand-700">Pages</h3><p class="mt-1 text-sm leading-5 text-slate-500">Create and update website pages</p></a><a href="/pages/website-section.html?section=notices" class="group flex min-h-44 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
- <div class="flex items-start justify-between"><span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-md"><i data-lucide="megaphone" class="h-6 w-6"></i></span><span class="text-xl text-slate-300 transition group-hover:translate-x-1 group-hover:text-brand-600">→</span></div>
- <h3 class="mt-5 text-lg font-bold text-slate-900 group-hover:text-brand-700">Notices</h3><p class="mt-1 text-sm leading-5 text-slate-500">Publish notices and attachments</p></a><a href="/pages/website-section.html?section=staff" class="group flex min-h-44 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
- <div class="flex items-start justify-between"><span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white shadow-md"><i data-lucide="users" class="h-6 w-6"></i></span><span class="text-xl text-slate-300 transition group-hover:translate-x-1 group-hover:text-brand-600">→</span></div>
- <h3 class="mt-5 text-lg font-bold text-slate-900 group-hover:text-brand-700">Staff</h3><p class="mt-1 text-sm leading-5 text-slate-500">Manage teachers and staff profiles</p></a><a href="/pages/website-section.html?section=gallery" class="group flex min-h-44 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
- <div class="flex items-start justify-between"><span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-pink-600 to-rose-600 text-white shadow-md"><i data-lucide="images" class="h-6 w-6"></i></span><span class="text-xl text-slate-300 transition group-hover:translate-x-1 group-hover:text-brand-600">→</span></div>
- <h3 class="mt-5 text-lg font-bold text-slate-900 group-hover:text-brand-700">Gallery</h3><p class="mt-1 text-sm leading-5 text-slate-500">Manage school photos and albums</p></a><a href="/pages/website-section.html?section=routines" class="group flex min-h-44 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
- <div class="flex items-start justify-between"><span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-sky-600 to-cyan-600 text-white shadow-md"><i data-lucide="calendar-days" class="h-6 w-6"></i></span><span class="text-xl text-slate-300 transition group-hover:translate-x-1 group-hover:text-brand-600">→</span></div>
- <h3 class="mt-5 text-lg font-bold text-slate-900 group-hover:text-brand-700">Routines</h3><p class="mt-1 text-sm leading-5 text-slate-500">Upload class and exam routines</p></a><a href="/pages/website-section.html?section=downloads" class="group flex min-h-44 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-300 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
- <div class="flex items-start justify-between"><span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-600 to-purple-600 text-white shadow-md"><i data-lucide="book-open" class="h-6 w-6"></i></span><span class="text-xl text-slate-300 transition group-hover:translate-x-1 group-hover:text-brand-600">→</span></div>
- <h3 class="mt-5 text-lg font-bold text-slate-900 group-hover:text-brand-700">Study Materials</h3><p class="mt-1 text-sm leading-5 text-slate-500">Manage syllabus and learning files</p></a></div></section>
+<div class="wm-section-head"><div><h2>Manage Your Website</h2><p>Select a section to open its management workspace.</p></div></div>
+<section class="wm-grid" aria-label="Website management sections">
+<a class="wm-card" style="--accent:#2563eb;--tint:#eff6ff" href="/pages/website-section.html?section=settings"><div class="wm-card-top"><span class="wm-icon">🏫</span><span class="wm-arrow">›</span></div><h3>Institution Details</h3><p>School identity, homepage content and admission settings.</p><div class="wm-card-foot">OPEN SECTION <span>→</span></div></a>
+<a class="wm-card" style="--accent:#7c3aed;--tint:#f5f3ff" href="/pages/website-section.html?section=menu-links"><div class="wm-card-top"><span class="wm-icon">☰</span><span class="wm-arrow">›</span></div><h3>Three-Line Menu</h3><p>Manage navigation links shown in the website menu.</p><div class="wm-card-foot">OPEN SECTION <span>→</span></div></a>
+<a class="wm-card" style="--accent:#0891b2;--tint:#ecfeff" href="/pages/website-section.html?section=pages"><div class="wm-card-top"><span class="wm-icon">📄</span><span class="wm-arrow">›</span></div><h3>Pages</h3><p>Create and update school information pages in Bangla and English.</p><div class="wm-card-foot">OPEN SECTION <span>→</span></div></a>
+<a class="wm-card" style="--accent:#d97706;--tint:#fffbeb" href="/pages/website-section.html?section=notices"><div class="wm-card-top"><span class="wm-icon">📢</span><span class="wm-arrow">›</span></div><h3>Notices</h3><p>Publish notices with full details, images and PDF attachments.</p><div class="wm-card-foot">OPEN SECTION <span>→</span></div></a>
+<a class="wm-card" style="--accent:#059669;--tint:#ecfdf5" href="/pages/website-section.html?section=staff"><div class="wm-card-top"><span class="wm-icon">👨‍🏫</span><span class="wm-arrow">›</span></div><h3>Staff</h3><p>Update teachers, designations, departments and profile photos.</p><div class="wm-card-foot">OPEN SECTION <span>→</span></div></a>
+<a class="wm-card" style="--accent:#e11d48;--tint:#fff1f2" href="/pages/website-section.html?section=gallery"><div class="wm-card-top"><span class="wm-icon">🖼️</span><span class="wm-arrow">›</span></div><h3>Gallery</h3><p>Organize school photographs and gallery categories.</p><div class="wm-card-foot">OPEN SECTION <span>→</span></div></a>
+<a class="wm-card" style="--accent:#0284c7;--tint:#f0f9ff" href="/pages/website-section.html?section=routines"><div class="wm-card-top"><span class="wm-icon">🗓️</span><span class="wm-arrow">›</span></div><h3>Routines</h3><p>Upload and manage class routines and exam schedules.</p><div class="wm-card-foot">OPEN SECTION <span>→</span></div></a>
+<a class="wm-card" style="--accent:#9333ea;--tint:#faf5ff" href="/pages/website-section.html?section=downloads"><div class="wm-card-top"><span class="wm-icon">📚</span><span class="wm-arrow">›</span></div><h3>Study Materials</h3><p>Share syllabus, learning resources and downloadable files.</p><div class="wm-card-foot">OPEN SECTION <span>→</span></div></a>
+</section>
+</div>
 </main>
-<script src="/js/app.js?v=website-management-dashboard-20261203"></script>
+<script src="/js/app.js?v=website-management-premium-20261203"></script>
 <script>App.shell("website");</script>
 </body></html>
