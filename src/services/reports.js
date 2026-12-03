@@ -140,6 +140,7 @@ async function getExamReport(filters) {
             name: s.name,
             roll: s.roll,
             registration: s.registration || "",
+            guardian_phone: s.guardian_phone || "",
             group_name: s.group_name || "",
             status: s.status || "draft",
             final_gpa: round2(final.gpa),
