@@ -130,6 +130,7 @@ async function insertStudentWithResults(client, { exam, student, processed, fina
                 student.name,
                 student.roll,
                 student.registration || "",
+                student.guardian_phone || "",
                 exam.class_name,
                 student.group_name || "",
                 exam.exam_name,
