@@ -36,7 +36,7 @@
 <div class="flex flex-wrap items-center gap-3"><button class="btn-primary" type="submit">Save Settings</button><span id="settingsMessage" class="text-sm text-slate-500" role="status"></span></div>
 </form></section>
 <section id="academic-years-panel" class="card space-y-4">
-<div><h2 class="card-title">Academic Year Management</h2><p class="text-sm text-slate-500">Add the admission year that applicants can select. Only active years appear on the public application form. Application numbers restart at 01 for each year and are shared across all classes.</p></div>
+<div><h2 class="card-title">Academic Year Management</h2><p class="text-sm text-slate-500">Add the admission year that applicants can select. Only active years appear on the public application form. Application numbers use SNHMS + academic year + a three-digit serial (001, 002, 090, 120). Numbers are reused from the lowest available serial after an application is deleted.</p></div>
 <form id="academicYearForm" class="flex flex-wrap items-end gap-3">
 <label class="label min-w-48 flex-1">New Academic Year<input class="input mt-1" type="number" name="year" min="2000" max="2099" step="1" placeholder="2028" required></label>
 <button class="btn-primary" type="submit">Add Academic Year</button>
