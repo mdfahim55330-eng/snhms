@@ -263,8 +263,9 @@ async function migrate() {
                 ('admission_bkash',''),('admission_nagad',''),('admission_rocket',''),('admission_payment_note',''),
                 ('admission_exam_date',''),('admission_exam_time',''),('admission_exam_center',''),('admission_exam_subjects',''),('admission_exam_instructions','')
             ON CONFLICT(key) DO NOTHING;
+            DROP INDEX IF EXISTS uq_site_admission_number;
             CREATE UNIQUE INDEX IF NOT EXISTS uq_site_admission_number
-                ON site_admissions(class_name, application_no);
+                ON site_admissions(application_no);
             CREATE TABLE IF NOT EXISTS site_admission_counters (
                 class_name TEXT PRIMARY KEY,
                 last_number INTEGER NOT NULL DEFAULT 0 CHECK (last_number BETWEEN 0 AND 999999)
