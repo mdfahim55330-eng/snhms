@@ -91,27 +91,27 @@ router.post("/api/admission", publicLimiter, async (req, res) => {
             error.status = 400;
             throw error;
         }
-        const counterKey = "__GLOBAL__:" + applicationYear;
-        const counter = await client.query(
-            `INSERT INTO site_admission_counters(class_name, last_number)
-             VALUES ($1, COALESCE((
-                 SELECT MAX(substring(application_no from 10)::integer)
-                 FROM site_admissions
-                 WHERE academic_year=$2
-                   AND application_no ~ ('^SNHMS' || $2 || '[0-9]+$')
-             ), 0) + 1)
-             ON CONFLICT (class_name)
-             DO UPDATE SET last_number = site_admission_counters.last_number + 1
-             WHERE site_admission_counters.last_number < 999999
-             RETURNING last_number`,
-            [counterKey, applicationYear]
+        // Serialize allocations for this academic year across all application requests.
+        // Choosing the lowest unused serial makes deleted application numbers reusable.
+        await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", ["site-admission:" + applicationYear]);
+        const availableNumber = await client.query(
+            `SELECT candidate.serial
+             FROM generate_series(1, 999) AS candidate(serial)
+             WHERE NOT EXISTS (
+                 SELECT 1 FROM site_admissions existing
+                 WHERE existing.academic_year = $1
+                   AND existing.application_no = 'SNHMS' || $1 || LPAD(candidate.serial::text, 3, '0')
+             )
+             ORDER BY candidate.serial
+             LIMIT 1`,
+            [applicationYear]
         );
-        if (!counter.rowCount) {
-            const error = new Error("এই শিক্ষাবর্ষের আবেদন নম্বর শেষ হয়ে গেছে।");
+        if (!availableNumber.rowCount) {
+            const error = new Error("এই শিক্ষাবর্ষের সব ৩-সংখ্যার আবেদন নম্বর ব্যবহৃত হয়েছে।");
             error.status = 409;
             throw error;
         }
-        const applicationNo = `SNHMS${applicationYear}${String(counter.rows[0].last_number).padStart(2, "0")}`;
+        const applicationNo = `SNHMS${applicationYear}${String(availableNumber.rows[0].serial).padStart(3, "0")}`;
         const result = await client.query(
             `INSERT INTO site_admissions
              (application_no, student_name, student_name_en, father_name, father_name_en, mother_name, mother_name_en, guardian_name,
